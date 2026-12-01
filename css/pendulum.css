@@ -15,6 +15,13 @@ section.pd {
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.2);
   user-select: none;
   -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.pd.pd-dragging,
+.pd.pd-dragging .pd-hit,
+.pd.pd-dragging .pd-grab {
+  cursor: grabbing !important;
 }
 
 .pd-top-scrim {
@@ -69,14 +76,14 @@ section.pd {
   position: absolute;
   inset: 0;
   margin: 0;
-  padding: 9.5vh 6% 15vh;
+  padding: 10vh 8% 16vh;
   display: grid;
   place-items: center;
   text-align: center;
   font-family: var(--pd-font);
   font-weight: 900;
   font-synthesis: none;
-  font-size: calc(clamp(42px, 9.2vw, 156px) * var(--pd-shrink, 1));
+  font-size: calc(clamp(38px, 7.4vw, 128px) * var(--pd-shrink, 1));
   line-height: 0.92;
   letter-spacing: var(--pd-track, -0.035em);
   will-change: clip-path;
@@ -88,7 +95,8 @@ section.pd {
 
 .pd-line > span {
   display: block;
-  max-width: 11.5ch;
+  max-width: 11ch;
+  overflow-wrap: break-word;
 }
 
 .pd-q {
@@ -204,8 +212,8 @@ section.pd {
 
 @media (max-width: 700px) {
   .pd-line {
-    font-size: calc(clamp(36px, 11.5vw, 68px) * var(--pd-shrink, 1));
-    padding: 12vh 6% 24vh;
+    font-size: calc(clamp(32px, 9.8vw, 58px) * var(--pd-shrink, 1));
+    padding: 12vh 9% 24vh;
   }
 
   .pd-foot {
