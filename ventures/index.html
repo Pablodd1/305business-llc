@@ -32,8 +32,9 @@
     </script>
     <link rel="icon" type="image/png" href="https://305business.llc/305business-logo-transparent.png">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/css/pendulum.css" />
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body { font-family: 'Inter', sans-serif; background: #1a4a7a; color: #e0e0e0; min-height: 100vh; overflow-x: hidden; }
@@ -142,9 +143,45 @@
         </div>
     </nav>
 
-    <main class="pt-24">
+    <!-- Pendulum 3D Wiper Upper Hero -->
+    <section id="pendulum-hero" class="pd pd-upper pd-wipe-on" style="--pd-font:'Archivo','Inter',sans-serif;--pd-track:-0.035em" aria-label="305business.llc Venture Portfolio Hero">
+        <div class="pd-wipe" aria-hidden="true"></div>
+        <div class="pd-glow" aria-hidden="true"></div>
+        <div class="pd-top-scrim" aria-hidden="true"></div>
+
+        <h2 class="pd-sr" data-sr>Have idle capital? Start without coding? From $105 monthly? Protected NDA closing? 26 ready businesses.</h2>
+
+        <div class="pd-lines" aria-hidden="true">
+            <p class="pd-line pd-q"><span data-q>Have idle capital?</span></p>
+            <p class="pd-line pd-a"><span data-a>26 ready businesses.</span></p>
+        </div>
+
+        <a class="pd-hit" href="#grid" aria-label="26 ready businesses."></a>
+        <div class="pd-shadow" aria-hidden="true"></div>
+        <svg class="pd-cord" aria-hidden="true"><line></line><circle r="3.4"></circle></svg>
+        <canvas class="pd-gl" aria-hidden="true"></canvas>
+        <span class="pd-grab" aria-hidden="true"></span>
+
+        <div class="pd-foot">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0a1628]/90 border border-[#23d9b0]/45 font-mono text-[11px] tracking-[0.14em] uppercase text-white shadow-lg">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00FF88]"></span>
+                26 TURNKEY VENTURES · $1.5K–$18.5K OR FROM $105/MO · ZERO CODING
+            </span>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <a href="#tierFilters" class="px-5 py-2.5 rounded-full bg-[#23d9b0] text-[#050249] font-bold text-xs sm:text-sm tracking-wide inline-flex items-center gap-2 shadow-lg hover:brightness-110 transition">
+                    <span>Filter by Starting Budget</span>
+                    <i class="fas fa-arrow-down text-xs"></i>
+                </a>
+                <a href="#grid" class="px-4 py-2.5 rounded-full border border-white/30 bg-[#0a1628]/85 text-white font-mono text-xs uppercase tracking-wider hover:bg-[#0a1628] transition">
+                    Browse All 26
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <main>
         <!-- HERO -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <section id="portfolio-brief" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-20">
             <div class="title-block p-8 md:p-12">
                 <div class="flex justify-between items-start mb-6">
                     <span class="tech-label">PORTFOLIO NO. 305-V · MIAMI, FL</span>
@@ -194,12 +231,12 @@
 
         <!-- FILTERS -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="inset-view p-4 mb-6 flex flex-wrap items-center justify-between gap-3" data-view="DIRECT CLOSING PROTECTION">
+            <div id="closing-protection" class="inset-view p-4 mb-6 flex flex-wrap items-center justify-between gap-3 scroll-mt-24" data-view="DIRECT CLOSING PROTECTION">
                 <div class="text-white/80 text-xs sm:text-sm"><i class="fas fa-shield-halved text-[#00FF88] mr-2"></i><strong class="text-white">$0 Broker Commission</strong> · Mutual NDA before code walkthrough · Optional <strong class="text-white">Escrow.com / Florida closing attorney</strong> milestone IP transfer.</div>
                 <a href="/legal-support.html" class="tech-label text-[#00D4FF] hover:underline whitespace-nowrap">DOWNLOAD MUTUAL NDA →</a>
             </div>
             <div class="mb-3 tech-label">FILTER BY STARTING BUDGET</div>
-            <div class="flex flex-wrap gap-2 mb-5" id="tierFilters">
+            <div class="flex flex-wrap gap-2 mb-5 scroll-mt-24" id="tierFilters">
                 <button class="schematic-btn fchip on px-4 py-2" data-v="All"><span class="relative z-10">ALL BUSINESSES (26)</span></button>
                 <button class="schematic-btn fchip px-4 py-2" data-v="starter"><span class="relative z-10">STARTER CAPITAL ($1.5K–$4.5K · FROM $105/MO)</span></button>
                 <button class="schematic-btn fchip px-4 py-2" data-v="growth"><span class="relative z-10">GROWTH PLATFORMS ($5K–$8.5K · FROM $350/MO)</span></button>
@@ -343,5 +380,31 @@
     </script>
     <script src="https://305business.llc/shared/language-toggle.js"></script>
     <script>LanguageToggle.init({ toggleContainerId: 'lang-toggle', basePath: '/shared/translations/' });</script>
+    <script type="module">
+        import { createPendulum } from "/js/pendulum-engine.js";
+        const heroEl = document.getElementById("pendulum-hero");
+        const gridEl = document.getElementById("grid");
+        if (gridEl) gridEl.style.scrollMarginTop = "5rem";
+        if (heroEl) {
+            createPendulum(heroEl, {
+                questions: [
+                    { text: "Have idle capital?", link: "#portfolio-brief" },
+                    { text: "Start without coding?", link: "#tierFilters" },
+                    { text: "From $105 monthly?", link: "#grid" },
+                    { text: "Protected NDA closing?", link: "#closing-protection" },
+                ],
+                answer: "26 ready businesses.",
+                answerLink: "#grid",
+                colors: { bg: "#0a1628", bg2: "#1a4a7a", paper: "#ffffff", ink: "#00D4FF", tile: "#071222" },
+                cordColor: "#23d9b0",
+                wipe: true,
+                speed: 1,
+                tileScale: 1.05,
+                letters: "305",
+                logo: "/305business-logo-transparent.png",
+                uppercase: true,
+            });
+        }
+    </script>
 </body>
 </html>

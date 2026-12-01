@@ -15,8 +15,9 @@
 
     <link rel="icon" type="image/png" href="305business-logo-transparent.png">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/pendulum.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; background: #1a4a7a; color: #e0e0e0; min-height: 100vh; }
@@ -121,8 +122,44 @@
         </div>
     </nav>
 
+    <!-- Pendulum 3D Wiper Upper Hero -->
+    <section id="pendulum-hero" class="pd pd-upper pd-wipe-on" style="--pd-font:'Archivo','Inter',sans-serif;--pd-track:-0.035em" aria-label="305business.llc Legal Support and NDA Hero">
+        <div class="pd-wipe" aria-hidden="true"></div>
+        <div class="pd-glow" aria-hidden="true"></div>
+        <div class="pd-top-scrim" aria-hidden="true"></div>
+
+        <h2 class="pd-sr" data-sr>Need mutual NDA? Sign online fast? LOI or agreement? Free Florida template? Protect your deal.</h2>
+
+        <div class="pd-lines" aria-hidden="true">
+            <p class="pd-line pd-q"><span data-q>Need mutual NDA?</span></p>
+            <p class="pd-line pd-a"><span data-a>Protect your deal.</span></p>
+        </div>
+
+        <a class="pd-hit" href="#digital-nda" aria-label="Protect your deal."></a>
+        <div class="pd-shadow" aria-hidden="true"></div>
+        <svg class="pd-cord" aria-hidden="true"><line></line><circle r="3.4"></circle></svg>
+        <canvas class="pd-gl" aria-hidden="true"></canvas>
+        <span class="pd-grab" aria-hidden="true"></span>
+
+        <div class="pd-foot">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0a1628]/90 border border-[#23d9b0]/45 font-mono text-[11px] tracking-[0.14em] uppercase text-white shadow-lg">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00FF88]"></span>
+                FLORIDA ESIGN / UETA NDA · LOI &amp; PURCHASE TEMPLATES
+            </span>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <a href="#digital-nda" class="px-5 py-2.5 rounded-full bg-[#23d9b0] text-[#050249] font-bold text-xs sm:text-sm tracking-wide inline-flex items-center gap-2 shadow-lg hover:brightness-110 transition">
+                    <span>Sign Mutual NDA Online</span>
+                    <i class="fas fa-arrow-down text-xs"></i>
+                </a>
+                <a href="#free-nda-download" class="px-4 py-2.5 rounded-full border border-white/30 bg-[#0a1628]/85 text-white font-mono text-xs uppercase tracking-wider hover:bg-[#0a1628] transition">
+                    Free NDA (.TXT)
+                </a>
+            </div>
+        </div>
+    </section>
+
     <!-- Hero -->
-    <section class="pt-32 pb-12">
+    <section id="legal-overview" class="py-16 scroll-mt-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="tech-border p-8 mb-8">
                 <span class="tech-label">LEGAL SERVICES</span>
@@ -133,7 +170,7 @@
     </section>
 
     <!-- Services -->
-    <section class="py-12">
+    <section id="legal-templates" class="py-12 scroll-mt-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid md:grid-cols-3 gap-6">
                 <div class="tech-card p-6">
@@ -165,7 +202,7 @@
     </section>
 
     <!-- NDA Download & Digital Execution Section -->
-    <section class="py-12">
+    <section id="digital-nda" class="py-12 scroll-mt-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="tech-border p-8">
                 <span class="tech-label">DIGITAL NDA EXECUTION · DOCUMENSO READY</span>
@@ -218,7 +255,7 @@
                 </div>
             </div>
 
-            <div class="tech-border p-8">
+            <div id="free-nda-download" class="tech-border p-8 scroll-mt-24">
                 <span class="tech-label">FREE RESOURCE</span>
                 <h2 class="text-2xl font-bold text-white mt-4 mb-4">STANDARD NDA TEMPLATE</h2>
                 <p class="text-white/60 mb-6">Download our standard mutual non-disclosure agreement. Suitable for initial discussions with potential buyers or sellers.</p>
@@ -332,7 +369,7 @@
     </section>
 
     <!-- CTA -->
-    <section class="py-12 mb-20">
+    <section id="legal-cta" class="py-12 mb-20 scroll-mt-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <a href="https://www.aidynamic.pro/booking?service=free_ai_consultation" target="_blank" rel="noopener noreferrer" class="schematic-btn text-lg">
                 <span class="relative z-10">BOOK CONSULTATION →</span>
@@ -352,5 +389,30 @@
             </div>
         </div>
     </footer>
+
+    <script type="module">
+        import { createPendulum } from "/js/pendulum-engine.js";
+        const heroEl = document.getElementById("pendulum-hero");
+        if (heroEl) {
+            createPendulum(heroEl, {
+                questions: [
+                    { text: "Need mutual NDA?", link: "#digital-nda" },
+                    { text: "Sign online fast?", link: "#digital-nda" },
+                    { text: "LOI or agreement?", link: "#legal-templates" },
+                    { text: "Free Florida template?", link: "#free-nda-download" },
+                ],
+                answer: "Protect your deal.",
+                answerLink: "#digital-nda",
+                colors: { bg: "#0a1628", bg2: "#1a4a7a", paper: "#ffffff", ink: "#00D4FF", tile: "#071222" },
+                cordColor: "#23d9b0",
+                wipe: true,
+                speed: 1,
+                tileScale: 1.05,
+                letters: "305",
+                logo: "/305business-logo-transparent.png",
+                uppercase: true,
+            });
+        }
+    </script>
 </body>
 </html>

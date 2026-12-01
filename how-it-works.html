@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>How It Works — 305business.llc</title>
     <meta name="description" content="Learn how to buy or sell a business in Miami. Step-by-step process, market research, and expert guidance from 305business.llc." />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/pendulum.css">
     <link rel="icon" type="image/png" href="305business-logo-transparent.png">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -262,8 +263,44 @@
         <a href="list-business.html" class="text-white text-lg" onclick="toggleMobileMenu()">LIST YOUR BUSINESS</a>
     </div>
 
+    <!-- Pendulum 3D Wiper Upper Hero -->
+    <section id="pendulum-hero" class="pd pd-upper pd-wipe-on" style="--pd-font:'Archivo','Inter',sans-serif;--pd-track:-0.035em" aria-label="305business.llc How It Works Hero">
+        <div class="pd-wipe" aria-hidden="true"></div>
+        <div class="pd-glow" aria-hidden="true"></div>
+        <div class="pd-top-scrim" aria-hidden="true"></div>
+
+        <h2 class="pd-sr" data-sr>Buying first business? Selling your company? Need Miami comps? Zero broker fees? Direct 4-step deal.</h2>
+
+        <div class="pd-lines" aria-hidden="true">
+            <p class="pd-line pd-q"><span data-q>Buying first business?</span></p>
+            <p class="pd-line pd-a"><span data-a>Direct 4-step deal.</span></p>
+        </div>
+
+        <a class="pd-hit" href="#start-now" aria-label="Direct 4-step deal."></a>
+        <div class="pd-shadow" aria-hidden="true"></div>
+        <svg class="pd-cord" aria-hidden="true"><line></line><circle r="3.4"></circle></svg>
+        <canvas class="pd-gl" aria-hidden="true"></canvas>
+        <span class="pd-grab" aria-hidden="true"></span>
+
+        <div class="pd-foot">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0a1628]/90 border border-[#23d9b0]/45 font-mono text-[11px] tracking-[0.14em] uppercase text-white shadow-lg">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00FF88]"></span>
+                HOW IT ACTUALLY WORKS · BUY · SELL · RESEARCH
+            </span>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <a href="#process-tabs" class="px-5 py-2.5 rounded-full bg-[#23d9b0] text-[#050249] font-bold text-xs sm:text-sm tracking-wide inline-flex items-center gap-2 shadow-lg hover:brightness-110 transition">
+                    <span>Read Step-by-Step Guide</span>
+                    <i class="fas fa-arrow-down text-xs"></i>
+                </a>
+                <a href="index.html#ventures" class="px-4 py-2.5 rounded-full border border-white/30 bg-[#0a1628]/85 text-white font-mono text-xs uppercase tracking-wider hover:bg-[#0a1628] transition">
+                    26 Turnkey Businesses
+                </a>
+            </div>
+        </div>
+    </section>
+
     <!-- Hero Section -->
-    <section class="pt-32 pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <section class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div class="text-center mb-16">
             <div class="tech-label mb-4">THE PROCESS</div>
             <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">How It Actually Works</h1>
@@ -273,14 +310,14 @@
         </div>
 
         <!-- Tab Switcher -->
-        <div class="flex justify-center gap-2 mb-12 flex-wrap">
-            <button class="tab-btn active" onclick="switchTab('buying')">I WANT TO BUY</button>
-            <button class="tab-btn" onclick="switchTab('selling')">I WANT TO SELL</button>
-            <button class="tab-btn" onclick="switchTab('research')">MARKET RESEARCH</button>
+        <div id="process-tabs" class="flex justify-center gap-2 mb-12 flex-wrap scroll-mt-24">
+            <button class="tab-btn active" data-tab="buying" onclick="switchTab('buying', this)">I WANT TO BUY</button>
+            <button class="tab-btn" data-tab="selling" onclick="switchTab('selling', this)">I WANT TO SELL</button>
+            <button class="tab-btn" data-tab="research" onclick="switchTab('research', this)">MARKET RESEARCH</button>
         </div>
 
         <!-- BUYING TAB -->
-        <div id="buying" class="tab-content active">
+        <div id="buying" class="tab-content active scroll-mt-24">
             <div class="process-block">
                 <div class="flex items-start gap-6">
                     <div class="step-number">01</div>
@@ -634,7 +671,7 @@
         </div>
 
         <!-- Bottom CTA -->
-        <div class="text-center mt-16 mb-8">
+        <div id="start-now" class="text-center mt-16 mb-8 scroll-mt-24">
             <div class="section-divider mb-8"></div>
             <h2 class="text-2xl font-bold text-white mb-4">Ready to Start?</h2>
             <p class="text-white/70 mb-8 max-w-xl mx-auto">
@@ -683,19 +720,53 @@
             document.getElementById('mobileMenu').classList.toggle('active');
         }
 
-        function switchTab(tabId) {
-            // Hide all tabs
+        function switchTab(tabId, btnEl) {
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
             });
-            // Remove active from all buttons
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('active');
             });
-            // Show selected tab
-            document.getElementById(tabId).classList.add('active');
-            // Activate button
-            event.target.classList.add('active');
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) {
+                targetTab.style.scrollMarginTop = '6rem';
+                targetTab.classList.add('active');
+            }
+            const activeBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+    </script>
+    <script type="module">
+        import { createPendulum } from "/js/pendulum-engine.js";
+        const heroEl = document.getElementById("pendulum-hero");
+        if (heroEl) {
+            const hit = heroEl.querySelector(".pd-hit");
+            if (hit) {
+                hit.addEventListener("click", () => {
+                    const h = (hit.getAttribute("href") || "").replace(/^#/, "");
+                    if (h === "buying" || h === "selling" || h === "research") {
+                        switchTab(h);
+                    }
+                }, true);
+            }
+            createPendulum(heroEl, {
+                questions: [
+                    { text: "Buying first business?", link: "#buying" },
+                    { text: "Selling your company?", link: "#selling" },
+                    { text: "Need Miami comps?", link: "#research" },
+                    { text: "Zero broker fees?", link: "#start-now" },
+                ],
+                answer: "Direct 4-step deal.",
+                answerLink: "#start-now",
+                colors: { bg: "#0a1628", bg2: "#1a4a7a", paper: "#ffffff", ink: "#00D4FF", tile: "#071222" },
+                cordColor: "#23d9b0",
+                wipe: true,
+                speed: 1,
+                tileScale: 1.05,
+                letters: "305",
+                logo: "/305business-logo-transparent.png",
+                uppercase: true,
+            });
         }
     </script>
 </body>

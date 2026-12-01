@@ -154,8 +154,9 @@
     <meta name="twitter:image" content="https://305business.llc/images/marketplace-hero.jpg">
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/pendulum.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body { font-family: 'Inter', sans-serif; background: #1a4a7a; color: #e0e0e0; min-height: 100vh; overflow-x: hidden; }
@@ -809,6 +810,42 @@
             </div>
         </div>
     </nav>
+
+    <!-- Pendulum 3D Wiper Upper Hero -->
+    <section id="pendulum-hero" class="pd pd-upper pd-wipe-on" style="--pd-font:'Archivo','Inter',sans-serif;--pd-track:-0.035em" aria-label="305business.llc Hero">
+        <div class="pd-wipe" aria-hidden="true"></div>
+        <div class="pd-glow" aria-hidden="true"></div>
+        <div class="pd-top-scrim" aria-hidden="true"></div>
+
+        <h2 class="pd-sr" data-sr>¿Negocio listo? ¿Sin empezar de cero? ¿Vender sin comisión? ¿Buscas comprador? ¿Desde $105 al mes? Adquiérelo hoy.</h2>
+
+        <div class="pd-lines" aria-hidden="true">
+            <p class="pd-line pd-q"><span data-q>¿Negocio listo?</span></p>
+            <p class="pd-line pd-a"><span data-a>Adquiérelo hoy.</span></p>
+        </div>
+
+        <a class="pd-hit" href="#ventures" aria-label="Adquiérelo hoy."></a>
+        <div class="pd-shadow" aria-hidden="true"></div>
+        <svg class="pd-cord" aria-hidden="true"><line></line><circle r="3.4"></circle></svg>
+        <canvas class="pd-gl" aria-hidden="true"></canvas>
+        <span class="pd-grab" aria-hidden="true"></span>
+
+        <div class="pd-foot">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0a1628]/90 border border-[#23d9b0]/45 font-mono text-[11px] tracking-[0.14em] uppercase text-white shadow-lg">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00FF88]"></span>
+                0% COMISIÓN DE BROKER · 26 NEGOCIOS LLAVE EN MANO · MIAMI 305
+            </span>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <a href="#ventures" class="px-5 py-2.5 rounded-full bg-[#23d9b0] text-[#050249] font-bold text-xs sm:text-sm tracking-wide inline-flex items-center gap-2 shadow-lg hover:brightness-110 transition">
+                    <span>Explorar 26 Negocios Listos</span>
+                    <i class="fas fa-arrow-down text-xs"></i>
+                </a>
+                <a href="#listings" class="px-4 py-2.5 rounded-full border border-white/30 bg-[#0a1628]/85 text-white font-mono text-xs uppercase tracking-wider hover:bg-[#0a1628] transition">
+                    Ver Listados
+                </a>
+            </div>
+        </div>
+    </section>
 
     <!-- Hero Section - Full-Bleed Miami Skyline Background -->
     <section class="pt-32 pb-16 relative overflow-hidden min-h-[620px] flex items-center border-b border-white/15">
@@ -2423,6 +2460,31 @@
         ]
       };
       window._agenticChatbot = new AgenticChatbot(window.AGENTIC_CHATBOT_CONFIG);
+    </script>
+    <script type="module">
+        import { createPendulum } from "./js/pendulum-engine.js";
+        const heroEl = document.getElementById("pendulum-hero");
+        if (heroEl) {
+            createPendulum(heroEl, {
+                questions: [
+                    { text: "¿Negocio listo?", link: "#ventures" },
+                    { text: "¿Sin empezar de cero?", link: "#ventures" },
+                    { text: "¿Vender sin comisión?", link: "#listings" },
+                    { text: "¿Buscas comprador?", link: "#matching" },
+                    { text: "¿Desde $105 al mes?", link: "#wealth-intelligence" },
+                ],
+                answer: "Adquiérelo hoy.",
+                answerLink: "#ventures",
+                colors: { bg: "#0a1628", bg2: "#1a4a7a", paper: "#ffffff", ink: "#00D4FF", tile: "#071222" },
+                cordColor: "#23d9b0",
+                wipe: true,
+                speed: 1,
+                tileScale: 1.05,
+                letters: "305",
+                logo: "305business-logo-transparent.png",
+                uppercase: true,
+            });
+        }
     </script>
     <!-- Legacy chatbot kept for reference: 305business-chatbot-widget.js -->
 
