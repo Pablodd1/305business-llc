@@ -1,21 +1,25 @@
-const BREVO_API_KEY = process.env.BREVO_API_KEY;
-const BREVO_SENDER_EMAIL = process.env.BREVO_SENDER_EMAIL || 'Jasmel@medicalbillingmb.com';
-const BREVO_SENDER_NAME = process.env.BREVO_SENDER_NAME || '305business.llc';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'jasmelacosta@gmail.com';
+const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
+const RESEND_FROM_EMAIL = (process.env.RESEND_FROM_EMAIL || 'hola@305business.llc').trim();
+const RESEND_FROM_NAME = (process.env.RESEND_FROM_NAME || '305business.llc').trim();
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'jasmelacosta@gmail.com').trim();
 
-function sendBrevoEmail(toEmail, subject, htmlContent, textContent) {
+async function sendBrevoEmail(toEmail, subject, htmlContent, textContent) {
+  if (!RESEND_API_KEY) {
+    return { ok: false, error: 'RESEND_API_KEY not configured' };
+  }
   const payload = {
-    sender: { name: BREVO_SENDER_NAME, email: BREVO_SENDER_EMAIL },
-    to: [{ email: toEmail }],
-    subject: subject,
-    htmlContent: htmlContent,
+    from: `${RESEND_FROM_NAME} <${RESEND_FROM_EMAIL}>`,
+    to: [toEmail],
+    reply_to: 'hola@305business.llc',
+    subject,
+    html: htmlContent,
+    ...(textContent ? { text: textContent } : {}),
   };
-  if (textContent) payload.textContent = textContent;
 
-  return fetch('https://api.brevo.com/v3/smtp/email', {
+  return fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      'api-key': BREVO_API_KEY,
+      Authorization: `Bearer ${RESEND_API_KEY}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(payload),
@@ -179,8 +183,8 @@ module.exports = async (req, res) => {
     return;
   }
 
-  if (!BREVO_API_KEY) {
-    res.status(500).json({ error: 'BREVO_API_KEY not configured' });
+  if (!RESEND_API_KEY) {
+    res.status(500).json({ error: 'RESEND_API_KEY not configured' });
     return;
   }
 

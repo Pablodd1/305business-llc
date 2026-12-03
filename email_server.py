@@ -13,9 +13,9 @@ import os
 from datetime import datetime
 
 PORT = 8081
-BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
-BREVO_SENDER_EMAIL = os.environ.get('BREVO_SENDER_EMAIL', 'Jasmel@medicalbillingmb.com')
-BREVO_SENDER_NAME = os.environ.get('BREVO_SENDER_NAME', '305business.llc')
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '').strip()
+RESEND_FROM_EMAIL = os.environ.get('RESEND_FROM_EMAIL', 'hola@305business.llc').strip()
+RESEND_FROM_NAME = os.environ.get('RESEND_FROM_NAME', '305business.llc').strip()
 
 ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'jasmelacosta@gmail.com')
 
@@ -67,21 +67,24 @@ class EmailHandler(http.server.BaseHTTPRequestHandler):
         return {"error": f"Unknown event type: {event_type}"}
 
     def _send_brevo_email(self, to_email, subject, html_content, text_content=None):
-        """Send email via Brevo API"""
+        """Send email via Resend API"""
+        if not RESEND_API_KEY:
+            return {"success": False, "error": "RESEND_API_KEY not configured"}
         payload = {
-            "sender": {"name": BREVO_SENDER_NAME, "email": BREVO_SENDER_EMAIL},
-            "to": [{"email": to_email}],
+            "from": f"{RESEND_FROM_NAME} <{RESEND_FROM_EMAIL}>",
+            "to": [to_email],
+            "reply_to": "hola@305business.llc",
             "subject": subject,
-            "htmlContent": html_content,
+            "html": html_content,
         }
         if text_content:
-            payload["textContent"] = text_content
+            payload["text"] = text_content
 
         req = urllib.request.Request(
-            "https://api.brevo.com/v3/smtp/email",
+            "https://api.resend.com/emails",
             data=json.dumps(payload).encode(),
             headers={
-                "api-key": BREVO_API_KEY,
+                "Authorization": f"Bearer {RESEND_API_KEY}",
                 "Content-Type": "application/json"
             },
             method="POST"
@@ -89,7 +92,7 @@ class EmailHandler(http.server.BaseHTTPRequestHandler):
 
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
-                return {"success": True, "messageId": json.loads(resp.read()).get("messageId")}
+                return {"success": True, "messageId": json.loads(resp.read()).get("id")}
         except urllib.error.HTTPError as e:
             error_body = e.read().decode()
             return {"success": False, "error": error_body}
