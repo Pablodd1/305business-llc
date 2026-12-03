@@ -1,29 +1,15 @@
 /**
  * 305business.llc Email Notification Module
- * Uses Brevo (Sendinblue) Transactional Email API
- * 
- * SETUP:
- * 1. Set your Brevo API key: window.SENDINBLUE_API_KEY = 'your-key-here'
- * 2. Include after supabase-client.js:
- *    <script src="js/email-notify.js"></script>
- * 
- * No external dependencies — native fetch() only.
+ * Routes notifications server-side via Vercel /api/notify (Resend)
+ * Zero secret keys exposed in client-side JavaScript.
  */
 
 (function(global) {
     'use strict';
 
-    // ═══════════════════════════════════════════════════════════
-    // CONFIGURATION
-    // ═══════════════════════════════════════════════════════════
-    // BREVO KEY: paste a SEND-ONLY key below (Brevo dashboard → SMTP & API →
-    // API Keys → Create → scope: send transactional emails only).
-    // Never paste the master account key — this file is public on GitHub.
-    var SITE_BREVO_KEY = ''; // ← e.g. 'xkeysib-...'
     var CONFIG = {
-        BREVO_API_URL: 'https://api.brevo.com/v3/smtp/email',
-        API_KEY: global.SENDINBLUE_API_KEY || SITE_BREVO_KEY || '',
-        FROM_EMAIL: 'jasmel@medicalbillingmb.com', /* verified sender on the Brevo account; swap to jasmel@305business.llc once its SPF/DKIM pass in Brevo */
+        NOTIFY_API_URL: global.NOTIFY_API_URL || 'https://305business-llc.vercel.app/api/notify',
+        FROM_EMAIL: 'hola@305business.llc',
         FROM_NAME: '305business.llc Notifications',
         NOTIFY_EMAIL: 'jasmelacosta@gmail.com',
         NOTIFY_NAME: 'Jasmel Acosta',
@@ -101,7 +87,7 @@
             '<tr><td class="content-padding" style="padding:32px">' + content + '</td></tr>' +
             '<tr><td style="padding:0 32px"><div style="height:1px;background:#e8eaed"></div></td></tr>' +
             '<tr><td style="padding:24px 32px;text-align:center">' +
-            '<p style="margin:0 0 8px;color:#5f6368;font-size:12px;line-height:1.5"><strong>305business.llc</strong> — Miami\'s Premier Business Marketplace</p>' +
+            '<p style="margin:0 0 8px;color:#5f6368;font-size:12px;line-height:1.5"><strong>305business.llc</strong> — 401 69th St, Miami Beach, FL 33141</p>' +
             '<p style="margin:0;color:#9aa0a6;font-size:11px;line-height:1.5">Serving Miami-Dade, Broward & Palm Beach Counties</p>' +
             '<p style="margin:12px 0 0;color:#9aa0a6;font-size:10px">This is an automated notification. Please do not reply directly to this email.</p>' +
             '<p style="margin:8px 0 0"><a href="https://305business.llc" style="color:' + accent + ';font-size:12px;text-decoration:none;font-weight:500">305business.llc →</a></p>' +
@@ -396,79 +382,30 @@
 
     async function sendEmail(templateName, data, options) {
         options = options || {};
-        var templateFn = TEMPLATES[templateName];
-        if (!templateFn) {
+        if (!TEMPLATES[templateName]) {
             console.error('[EmailNotify] Unknown template: "' + templateName + '". Available: ' + Object.keys(TEMPLATES).join(', '));
             return { success: false, error: 'Unknown template: ' + templateName };
         }
 
-        var apiKey = options.apiKey || CONFIG.API_KEY || global.SENDINBLUE_API_KEY;
-        if (!apiKey) {
-            console.warn('[EmailNotify] No Brevo API key configured. Set window.SENDINBLUE_API_KEY before loading this script.');
-            console.warn('[EmailNotify] Get your API key at: https://app.brevo.com/settings/keys/api');
-            return { success: false, error: 'No API key configured' };
-        }
-
-        var htmlContent = templateFn(data);
-        var isAdminNotification = ['new_listing', 'new_inquiry', 'new_contact'].indexOf(templateName) !== -1;
-        var isSellerNotification = ['listing_approved', 'listing_rejected'].indexOf(templateName) !== -1;
-
-        var toEmail = options.to || CONFIG.NOTIFY_EMAIL;
-        var toName = options.toName || CONFIG.NOTIFY_NAME;
-
-        if (isSellerNotification && data.seller_email) {
-            toEmail = data.seller_email;
-            toName = data.seller_name || 'Seller';
-        }
-
-        var cc = (isAdminNotification && !options.skipAdmin) ? [{ email: CONFIG.NOTIFY_EMAIL, name: CONFIG.NOTIFY_NAME }] : undefined;
-
-        var subjectMap = {
-            new_listing: '📋 New Listing: ' + (data.business_name || 'Business Submitted'),
-            new_inquiry: '💬 New Inquiry: ' + (data.business_name || 'Buyer Interest'),
-            new_contact: '📨 Contact Form: ' + (data.name || 'New Submission'),
-            listing_approved: '✅ Your 305business listing is live!',
-            listing_rejected: '❌ Your 305business listing needs revision'
-        };
-
-        var payload = {
-            sender: {
-                email: options.from || CONFIG.FROM_EMAIL,
-                name: options.fromName || CONFIG.FROM_NAME
-            },
-            to: [{ email: toEmail, name: toName }],
-            subject: options.subject || subjectMap[templateName] || '305business.llc Notification',
-            htmlContent: htmlContent,
-            replyTo: {
-                email: options.replyTo || CONFIG.REPLY_TO,
-                name: options.replyToName || '305business.llc Support'
-            }
-        };
-
-        if (cc) {
-            payload.cc = cc;
-        }
-
         try {
-            var response = await fetch(CONFIG.BREVO_API_URL, {
+            var response = await fetch(CONFIG.NOTIFY_API_URL, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                    'api-key': apiKey
+                    'Content-Type': 'application/json'
                 },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(Object.assign({ event_type: templateName }, data || {}))
             });
 
             if (!response.ok) {
                 var errorBody = await response.text();
-                console.error('[EmailNotify] Brevo API error (' + response.status + '):', errorBody);
-                return { success: false, error: 'Brevo API ' + response.status + ': ' + errorBody };
+                console.error('[EmailNotify] Relay API error (' + response.status + '):', errorBody);
+                return { success: false, error: 'Relay API ' + response.status + ': ' + errorBody };
             }
 
             var result = await response.json();
-            console.log('[EmailNotify] Email sent: ' + templateName + ' → ' + toEmail);
-            return { success: true, messageId: result.messageId, data: result };
+            console.log('[EmailNotify] Email relayed: ' + templateName);
+            return { success: true, data: result };
 
         } catch (err) {
             console.error('[EmailNotify] Network error:', err.message);

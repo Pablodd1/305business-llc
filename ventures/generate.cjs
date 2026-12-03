@@ -410,15 +410,7 @@ ${NAV}
                 f.innerHTML = '<p style="color:#00FF88;font-family:JetBrains Mono,monospace;font-size:13px;padding:16px 0" class="text-center"><i class="fas fa-check-circle mr-2"></i>OFFER RECEIVED — REVIEW WITHIN 48H</p>';
                 return false;
             }
-        } catch (err) { /* fall through to Brevo client or mailto */ }
-        if (window.EmailNotify && (window.SENDINBLUE_API_KEY || (EmailNotify.config && EmailNotify.config.API_KEY))) {
-            const r = await EmailNotify.send('new_inquiry', payload, { subject: '💰 Acquisition Offer — ' + name + ' (' + offerStr + ')' });
-            if (r && r.success) {
-                f.innerHTML = '<p style="color:#00FF88;font-family:JetBrains Mono,monospace;font-size:13px;padding:16px 0" class="text-center"><i class="fas fa-check-circle mr-2"></i>OFFER RECEIVED — REVIEW WITHIN 48H</p>';
-                return false;
-            }
-        }
-        if (window.EmailNotify && EmailNotify.ready && !EmailNotify.ready()) console.warn('[EmailNotify] no Brevo key — using mailto fallback');
+        } catch (err) { /* fall through to mailto */ }
         const body = 'Venture: ' + name + ' (' + slug + ')\\nListed: $' + listed.toLocaleString('en-US') + '\\nMy offer: ' + offerStr + '\\n\\nName: ' + f.name.value + '\\nEmail: ' + f.email.value + '\\nNotes: ' + (f.msg.value || '-');
         location.href = 'mailto:hola@305business.llc?subject=' + encodeURIComponent('Acquisition Offer — ' + name) + '&body=' + encodeURIComponent(body);
         f.innerHTML = '<p style="color:#00FF88;font-family:JetBrains Mono,monospace;font-size:13px;padding:16px 0" class="text-center"><i class="fas fa-envelope mr-2"></i>DRAFT OPENED IN YOUR EMAIL APP</p>';

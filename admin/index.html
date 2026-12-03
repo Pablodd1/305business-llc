@@ -128,8 +128,8 @@ select.inp option{background:#123a5e;color:#fff}
         <div class="panel p-6">
           <div class="tech-label mb-3">PASSPHRASE</div>
           <p class="text-white/60 text-sm mb-4">To change the gate passphrase, edit <code class="mono text-cyan-300">admin/index.html</code> line with <code class="mono text-cyan-300">GATE_HASH</code> — generate a hash: <code class="mono text-cyan-300">echo -n 'newpass' | sha256sum</code>. Ask Kimi Claw to do it for you in seconds.</p>
-          <div class="tech-label mb-3">EMAIL DELIVERY (BREVO)</div>
-          <p class="text-white/60 text-sm">Instant email delivery of offers/messages needs a Brevo API key set as <code class="mono text-cyan-300">window.SENDINBLUE_API_KEY</code> on the site. Keys are never stored in this panel.</p>
+          <div class="tech-label mb-3">EMAIL DELIVERY (RESEND RELAY)</div>
+          <p class="text-white/60 text-sm">Instant email delivery of offers/messages runs server-side via <code class="mono text-cyan-300">/api/notify</code> (Resend). Keys are never exposed in client-side scripts.</p>
         </div>
       </div>
     </section>
@@ -239,7 +239,7 @@ function renderComms(){
   const cards=[
     {t:'OFFER FORMS (26 VENTURE PAGES)',s:'on',d:'Every "Make an Offer" button falls back to opening the visitor\'s email app addressed to hola@305business.llc. Works today, no setup. Emails arrive in whichever inbox receives 305business mail.'},
     {t:'CONTACT FORM (HOMEPAGE)',s:'warn',d:'Tries to save to Supabase first. The project behind it is OFFLINE (NXDOMAIN), so it now auto-falls back to your email app — message fully prefilled. Fixed tonight; nothing gets lost.'},
-    {t:'EMAIL NOTIFICATIONS (INSTANT)',s:'off',d:'Brevo key not configured on the site yet. Once set (window.SENDINBLUE_API_KEY), offers + contacts ALSO arrive as instant formatted emails — no mailto needed. Reuse your existing Brevo account; needs one verified sender for 305business.'},
+    {t:'EMAIL NOTIFICATIONS (INSTANT)',s:'on',d:'Forms submit directly to https://305business-llc.vercel.app/api/notify backed by Resend (RESEND_API_KEY on Vercel), falling back to mailto only if offline.'},
     {t:'ADMIN INBOX (THIS PANEL)',s:'warn',d:'Reads Supabase directly. Shows messages/offers the moment a live project is connected (Settings tab). ~10-minute one-time setup.'}
   ];
   document.getElementById('commsGrid').innerHTML=cards.map(c=>`<div class="panel p-6"><div class="flex justify-between items-center mb-3"><span class="font-bold">${c.t}</span><span class="badge b-${c.s}">${c.s==='on'?'LIVE':c.s==='warn'?'FALLBACK':'NOT SET'}</span></div><p class="text-white/65 text-sm">${c.d}</p></div>`).join('');
