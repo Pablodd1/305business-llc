@@ -6,5 +6,10 @@
   - Static site deployed from `master` (GitHub Pages via `CNAME` `305business.llc` + serverless `/api/notify.js` on Vercel `305business-llc`).
   - Keep strict bilingual parity between [index.html](index.html) (`canonical: https://305business.llc/`) and [es.html](es.html) (`canonical: https://305business.llc/es.html`), with bidirectional `hreflang`.
 - **Cross-Ecosystem:** Linked with **AI Dynamic Pro** (`https://www.aidynamic.pro`), **Medical Billing Miami Beach** (`https://medicalbillingmb.com`), and **HotelRateIntel** (`https://hotelrateintel.com`).
-- **Lead Harvesting (`$0`):** Run `node scripts/harvest-305business-leads.mjs` (saves to gitignored `data/leads/`).
+- **Interactive Growth Suite:** `js/growth-tools.js` renders `#deal-calculator` (Seller Commission-Savings Calculator + 26-Venture Matcher) and `#google-review-bar` on `index.html` and `es.html`, relaying leads to Vercel `/api/notify` (Resend + Telegram) with RFC 8058 `/api/unsubscribe`.
+- **Lead Harvesting & `$0` Ollama Outbound:**
+  1. `node scripts/harvest-305business-leads.mjs`
+  2. `node scripts/enrich-305business-leads.mjs`
+  3. `node scripts/personalize-305business-outreach.mjs` (`qwen2.5:3b` on `localhost:11434`)
+  4. `node scripts/send-305business-outreach.mjs` (dry-run default; blocks primary `@305business.llc` domain)
 - **Compliance Notice:** Always preserve the platform-only non-brokerage disclaimer (`$0` commissions, `$0` finder's fee, direct buyer-seller transactions).

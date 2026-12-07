@@ -10,8 +10,10 @@
 ## Core Offerings
 - **Direct Business Marketplace**: Direct South Florida business listing platform with $0 commissions, $0 success fees, and $0 finder's fees ([Home](https://305business.llc/) | [Español](https://305business.llc/es.html)).
 - **Venture Studio Portfolio (26 Assets)**: Acquire software products and operating ventures outright (1x payment) or on an 18-month lease-to-own plan with maintenance included across healthcare AI, sports science, computer vision, and data intelligence ([Venture Portfolio](https://305business.llc/ventures/)).
-- **Seller & Valuation Tools**:
-  - [List a Business](https://305business.llc/list-business.html)
+- **Seller & Investor Interactive Tools**:
+  - [Exit Commission-Savings Calculator & Turnkey Venture Matcher (EN)](https://305business.llc/#deal-calculator)
+  - [Calculadora de Ahorro en Comisión y Buscador de Negocios (ES)](https://305business.llc/es.html#deal-calculator)
+  - [List a Business ($0 Commission)](https://305business.llc/list-business.html)
   - [Business Valuation Request](https://305business.llc/valuation.html)
   - [Pitch Decks](https://305business.llc/pitch-decks.html)
   - [Financial Forecasting](https://305business.llc/financial-forecasting.html)

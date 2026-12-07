@@ -376,6 +376,8 @@
         new_listing: newListingTemplate,
         new_inquiry: newInquiryTemplate,
         new_contact: newContactTemplate,
+        new_valuation: newContactTemplate,
+        venture_match: newInquiryTemplate,
         listing_approved: listingApprovedTemplate,
         listing_rejected: listingRejectedTemplate
     };

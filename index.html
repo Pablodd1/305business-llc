@@ -174,6 +174,7 @@
     <script src="js/nav.js" type="module"></script>
     <script src="ventures/media.js?v=2"></script>
     <script src="js/email-notify.js"></script>
+    <script src="js/growth-tools.js?v=1" defer></script>
 
     <!-- PostHog Analytics & Marketplace Funnel (active when window.POSTHOG_KEY is configured) -->
     <script>
@@ -1162,6 +1163,9 @@
 
     <div class="section-divider"></div>
 
+    <!-- Seller Commission-Savings Calculator & Turnkey Venture Matcher -->
+    <section id="deal-calculator" data-lang="en" class="py-16 scroll-mt-20"></section>
+
     <div class="section-divider"></div>
 
     <!-- AI Matching Section -->
@@ -1734,6 +1738,9 @@
     </section>
 
     <div class="section-divider"></div>
+
+    <!-- Verified Miami Google Review Bar -->
+    <section id="google-review-bar" data-lang="en" class="pt-12"></section>
 
     <!-- Unified Booking CTA -->
   <section class="py-20" id="calendly-embed">
@@ -2554,8 +2561,8 @@
             createPendulum(heroEl, {
                 questions: [
                     { text: "Turnkey business?", link: "#ventures" },
-                    { text: "Skip starting zero?", link: "#ventures" },
-                    { text: "Zero broker fees?", link: "#listings" },
+                    { text: "Skip starting zero?", link: "#deal-calculator" },
+                    { text: "Zero broker fees?", link: "#deal-calculator" },
                     { text: "Need buyer match?", link: "#matching" },
                     { text: "From $105 a month?", link: "#wealth-intelligence" },
                 ],
