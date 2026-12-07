@@ -21,6 +21,7 @@
 ## Partner Ecosystem
 - **AI Dynamics** — Custom AI apps, automation workflows, and bilingual voice receptionists ([aidynamic.pro](https://www.aidynamic.pro) | [Free 15-Minute Triage Call](https://www.aidynamic.pro/booking?service=free_ai_consultation))
 - **Medical Billing Miami Beach** — Healthcare revenue cycle management & denial recovery for Florida practices ([medicalbillingmb.com](https://medicalbillingmb.com))
+- **HotelRateIntel** — Daily 6 AM hospitality rate parity, Suite-vs-Suite matching & margin recovery for independent boutique hotels ([hotelrateintel.com](https://hotelrateintel.com))
 - **PocketScribe (AI Medical Scribe)** — AI clinical documentation ([pocketscribe.online](https://pocketscribe.online/) | [aiscribers.com](https://aiscribers.com))
 
 ## Contact & Governance
