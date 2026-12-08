@@ -371,6 +371,17 @@
                         }).catch(() => {}); // Fail silently
 
                         document.getElementById('valRef').textContent = result[0].id.substring(0, 8).toUpperCase();
+                        if (typeof window.gtag === 'function') {
+                            window.gtag('event', 'generate_lead', {
+                                form_name: 'valuation_request',
+                                tier: document.getElementById('valTier').value || 'standard',
+                                currency: 'USD',
+                                value: 199
+                            });
+                        }
+                        if (typeof window.fbq === 'function') {
+                            window.fbq('track', 'Lead', { content_name: 'valuation_request' });
+                        }
                         success.classList.remove('hidden');
                         document.getElementById('valuationForm').reset();
                     } catch (error) {

@@ -902,6 +902,18 @@
 
                 // Show success modal with reference
                 document.getElementById('referenceNumber').textContent = 'LIST-' + result[0].id.substring(0, 8).toUpperCase();
+                if (typeof window.gtag === 'function') {
+                    window.gtag('event', 'generate_lead', {
+                        form_name: 'list_business',
+                        category: listingData.category || 'general',
+                        featured_upgrade: Boolean(listingData.featured_listing),
+                        currency: 'USD',
+                        value: listingData.featured_listing ? 99 : 49
+                    });
+                }
+                if (typeof window.fbq === 'function') {
+                    window.fbq('track', 'Lead', { content_name: 'list_business' });
+                }
                 document.getElementById('successModal').classList.add('active');
 
             } catch (error) {
