@@ -12,4 +12,5 @@
   2. `node scripts/enrich-305business-leads.mjs`
   3. `node scripts/personalize-305business-outreach.mjs` (`qwen2.5:3b` on `localhost:11434`)
   4. `node scripts/send-305business-outreach.mjs` (dry-run default; blocks primary `@305business.llc` domain)
+- **Hand-Drawn Animated Social Ads:** Source renderer `scripts/render-hand-drawn-ads.mjs` -> exports `1080×1350` (`4:5`) animated `.mp4` Reels + `.png` feed posts and captions in `marketing/hand-drawn-ads/` (`README.md` + `index.html` preview).
 - **Compliance Notice:** Always preserve the platform-only non-brokerage disclaimer (`$0` commissions, `$0` finder's fee, direct buyer-seller transactions).

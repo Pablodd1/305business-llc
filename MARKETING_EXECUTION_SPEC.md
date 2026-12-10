@@ -45,6 +45,7 @@
 
 ### Spec 4: Bilingual Social Automation (`@305business` IG / FB / LinkedIn / GBP)
 * Schedule 1 EN + 1 ES weekly post via **Buffer** or **Content360** showcasing (1) featured turnkey venture of the week from `/ventures/` and (2) `$0` broker commission seller math in Miami.
+* **Saved Hand-Drawn Creative Kit (Ready to Post When Launching):** [marketing/hand-drawn-ads/](file:///C:/Users/jasme/projects/305business-llc/marketing/hand-drawn-ads/README.md) (`4` `1080×1350` animated `.mp4` Reels + `.png` stills + captions, rendered locally by [scripts/render-hand-drawn-ads.mjs](file:///C:/Users/jasme/projects/305business-llc/scripts/render-hand-drawn-ads.mjs)).
 
 ---
 
