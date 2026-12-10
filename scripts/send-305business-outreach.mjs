@@ -120,8 +120,38 @@ async function main() {
     process.exit(1)
   }
 
+  // Deliverability circuit breaker: inspect recent Resend bounces/complaints before sending
+  const recentRes = await fetch('https://api.resend.com/emails?limit=100', {
+    headers: { Authorization: `Bearer ${resendKey}` },
+  })
+  const liveSuppressed = new Set()
+  if (recentRes.ok) {
+    const recentJson = await recentRes.json()
+    const rows = recentJson.data || []
+    let bounces = 0
+    let complaints = 0
+    for (const r of rows) {
+      if (r.last_event === 'bounced' || r.last_event === 'complained') {
+        if (r.last_event === 'bounced') bounces += 1
+        if (r.last_event === 'complained') complaints += 1
+        for (const toAddr of r.to || []) liveSuppressed.add(String(toAddr || '').toLowerCase().trim())
+      }
+    }
+    const bounceRate = rows.length ? (bounces / rows.length) * 100 : 0
+    if (complaints > 0 || bounceRate >= 5.0) {
+      console.error(
+        `[CIRCUIT BREAKER] Resend account bounce rate ${bounceRate.toFixed(1)}% (complaints=${complaints}) >= 5%. Refusing --send to protect account.`
+      )
+      process.exit(1)
+    }
+  }
+
   let sentCount = 0
   for (const item of queue) {
+    if (liveSuppressed.has(item.email.toLowerCase())) {
+      console.log(`Skipped known bounce: ${item.email}`)
+      continue
+    }
     const payload = {
       from: `${fromName} <${fromEmail}>`,
       to: [item.email],
