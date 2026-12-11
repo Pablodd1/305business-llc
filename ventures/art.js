@@ -291,7 +291,14 @@ window.VENTURE_ART={
  PC('M240,148 L148,96 M240,148 L332,96 M240,148 L364,148 M240,148 L332,200 M240,148 L148,200 M240,148 L116,148 M240,148 L193,94 M240,148 L287,94 M240,148 L193,202 M240,148 L287,202')+
  [[148,96],[332,96],[364,148],[332,200],[148,200],[116,148],[193,94],[287,94],[193,202],[287,202]].map(p=>DOT(p[0],p[1],4)).join('')+
  [[148,96],[332,96],[364,148],[332,200],[148,200],[116,148],[193,94],[287,94],[193,202],[287,202]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="__ACC__" opacity="0.22"/>`).join('')+
- T(352,72,'26 WKS',C,9)+T(60,240,'8 SCENARIOS',F,9)+PD('M60,232 H150'))
+ T(352,72,'26 WKS',C,9)+T(60,240,'8 SCENARIOS',F,9)+PD('M60,232 H150')),
+
+'vladistation-kids':FIG('KIDS · POSE + ASL',
+ RR(128,72,224,142,10)+FL(140,84,200,118,'__ACC__',0.08)+
+ CIR(186,120,11)+L(186,131,186,166)+PC('M186,142 L162,126 M186,142 L210,126')+L(186,166,170,192)+L(186,166,202,192)+
+ RC(228,94,104,56)+PC('M268,112 L292,122 L268,132 Z')+
+ T(236,170,'5:00 TIMER',C,9)+PD('M228,180 H332')+
+ T(60,242,'6 MODES · 7 LANGS',F,9)+T(370,104,'PIN 1234',C,8)+T(370,120,'LOCAL CV',F,8))
 };
 
 const ACCENT={
@@ -303,7 +310,7 @@ const ACCENT={
 'ai-voice-receptionist':'#22d3ee','cycling-fit-intelligence':'#fdba74','rtm-platform':'#6ee7b7',
 'intelligent-crm':'#60a5fa','agentic-websites':'#a78bfa','ai-chatbots':'#4ade80',
 'ai-market-intelligence':'#fcd34d','revenue-cycle-intelligence':'#34d399','seo-aeo-engine':'#f9a8d4',
-'rapid-digital-launch':'#fb923c','maca-locator':'#f59e0b'};
+'rapid-digital-launch':'#fb923c','maca-locator':'#f59e0b','vladistation-kids':'#22d3ee'};
 const RAW=window.VENTURE_ART; window.VENTURE_ART={};
 for(const k in RAW){ window.VENTURE_ART[k]=RAW[k].split('__ACC__').join(ACCENT[k]||'#00D4FF'); }
 

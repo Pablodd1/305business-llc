@@ -33,11 +33,11 @@
 
   var COPY = {
     en: {
-      sheet: 'SHEET: ROI-1 · $0 COMMISSION & 26 TURNKEY ASSETS',
+      sheet: 'SHEET: ROI-1 · $0 COMMISSION & 27 TURNKEY ASSETS',
       heading: 'EXIT SAVINGS CALCULATOR & TURNKEY VENTURE MATCHER',
       sub: 'Selling an existing South Florida business? Calculate how much you keep without a 10% broker fee. Looking to own a business fast? Match your budget to 3 ready-to-run software & AI companies in 10 seconds.',
       tabSeller: '1 · SELLER COMMISSION CALCULATOR ($0 FEE)',
-      tabInvestor: '2 · MATCH ME TO A TURNKEY VENTURE (26 ASSETS)',
+      tabInvestor: '2 · MATCH ME TO A TURNKEY VENTURE (27 ASSETS)',
       askingLabel: 'ESTIMATED BUSINESS EXIT / ASKING PRICE',
       brokerRateLabel: 'TRADITIONAL BROKER COMMISSION',
       rate8: '8% Commercial Broker',
@@ -94,11 +94,11 @@
       disclaimer: 'Platform Notice: 305business.llc is a direct technology & marketplace venue—not a licensed business broker. $0 commissions, $0 success fees, direct principal-to-principal transactions.',
     },
     es: {
-      sheet: 'HOJA: ROI-1 · 0% COMISIÓN Y 26 NEGOCIOS LLAVE EN MANO',
+      sheet: 'HOJA: ROI-1 · 0% COMISIÓN Y 27 NEGOCIOS LLAVE EN MANO',
       heading: 'CALCULADORA DE AHORRO EN COMISIÓN Y BUSCADOR DE NEGOCIOS',
       sub: '¿Vende su negocio en el Sur de Florida? Calcule cuánto conserva sin pagar 10% a un bróker. ¿Quiere emprender o invertir sin empezar de cero? Encuentre sus 3 negocios de software e IA ideales en 10 segundos.',
       tabSeller: '1 · CALCULADORA PARA VENDEDORES (0% COMISIÓN)',
-      tabInvestor: '2 · RECOMENDAR NEGOCIO LLAVE EN MANO (26 ACTIVOS)',
+      tabInvestor: '2 · RECOMENDAR NEGOCIO LLAVE EN MANO (27 ACTIVOS)',
       askingLabel: 'PRECIO ESTIMADO DE VENTA DE SU NEGOCIO',
       brokerRateLabel: 'COMISIÓN DE BRÓKER TRADICIONAL',
       rate8: '8% Bróker Comercial',

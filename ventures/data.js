@@ -441,5 +441,29 @@ window.VENTURES = [
     capabilities: ["Live dispatch map","On-demand booking","24/7 emergency response","AI concierge chat","Voice commands","Vehicle garage & reminders","Google Calendar sync","Marketing creative studio","Admin command center","Analytics & Twilio comms"],
     target: "Towing & roadside operators, mobile mechanic fleets, auto service chains, dealership service lanes, roadside membership clubs",
     links: { demo: "https://maca-locator.vercel.app" }
+  },
+  {
+    slug: "vladistation-kids",
+    name: "Vladistation Kids",
+    tagline: "Active screen-time & safe YouTube reward platform for ages 3–12",
+    industry: "Computer Vision & Spatial",
+    status: "LIVE",
+    price: 11500,
+    monthly: 800,
+    support: 149,
+    featured: true,
+    pain: "Passive screen-time battles & unsafe autoplay",
+    problem: "Parents are stuck fighting over tablets while kids passively binge unsupervised YouTube autoplay for hours. Traditional parental locks only block apps—they don't turn screen time into physical movement, hand-eye coordination, or multilingual learning. Vladistation Kids turns every YouTube reward into an active 2-minute round of on-camera exercise reps, ASL fingerspelling signs, and voice/touch brain challenges before earning strictly approved video time with a hard auto-pause timer.",
+    summary: "A live React PWA turning passive YouTube watching into an active learning and exercise reward loop for kids ages 3–12. Children pick a video from parent-approved channels (open search stays OFF by default), complete 3 active challenges across 6 activity modes — on-device pose exercise counting (6 movements), ASL hand-sign control (11 signs), math, phonics/letters, vocabulary/healthy foods, and translation across 7 languages (ES, EN, PT-BR, RU, FR, IT, HT) — and unlock video time with a hard-pause 00:00 timer. Built by AI Dynamic Pro; 100% of camera & mic AI runs locally on-device with zero video uploads. Currently live in Free Beta ($0 / 14 days, no card required) with Family Plan pricing set at $9.99/mo ($69/yr annual).",
+    distinction: "Family & EdTech active screen-time PWA for children ages 3–12 (on-device pose + ASL hand-sign detection, 7 languages, PIN-locked YouTube whitelist) — distinct from Clinical Movement Intelligence and RunForm AI, which serve physical-therapy clinics and adult endurance athletes.",
+    modules: [
+      { name: "On-Device Pose Exercise & ASL Hand Control", points: ["6 camera-counted physical movements — jumping jacks, squats, arms-up stretches, punches, nose-touches, and push-ups tracked locally in browser", "11 ASL fingerspelling hand signs — real-time on-device hand tracking trains fine-motor finger coordination and bilateral focus", "Zero video leaves the device — 100% in-browser computer vision with zero server uploads or child ad profiling"] },
+      { name: "7-Language Brain, Math & Pre-Reader Challenges", points: ["Numerical, alphanumerical, vocabulary, colors, shapes, planets, and healthy foods modules scaled across ages 3–5, 6–8, and 9–12", "7 active languages — Español, English, Português (BR), Русский, Français, Italiano, and Kreyòl with automatic per-challenge rotation", "Pre-reader friendly — enthusiastic Web Speech voice prompts alongside large touch-screen answer tiles"] },
+      { name: "PIN-Locked Parental Dashboard & Safe YouTube Controls", points: ["4-digit Parent PIN gate locks all channel rules, language settings, daily limits, and custom challenges", "Whitelist-only YouTube channels (plus 1-click starter channels like Ms. Rachel, Super Simple Songs, CoComelon, and CantaJuego) — open search disabled by default", "Hard-pause reward timer — 5-minute default earn blocks and 30/60/90-min or Unlimited daily caps cleanly pause playback at 00:00", "Custom challenge builder — parents can add custom math, vocabulary, or movement prompts in multiple languages"] },
+      { name: "SaaS Beta Onboarding & Family Cloud Sync", points: ["Frictionless onboarding — optional Quick Beta Tester Name entry (zero password) or Google Sign-In to sync child profiles, PINs, and logs across devices", "Live B2C subscription positioning — Free 14-day Beta Demo access paired with $9.99/mo or $69/yr Family Plan upgrade loop", "Built-in activity log & beta feedback telemetry ready for consumer EdTech scaling"] }
+    ],
+    capabilities: ["On-device pose tracking","ASL hand-sign detection","7-language learning engine","Whitelist YouTube player","Hard-pause reward timer","PIN-locked parent dashboard","Age tiers (3–12)","Google family cloud sync","Voice + touch-tile UI","Zero-upload child privacy"],
+    target: "EdTech operators, parenting/family media creators, schools & pediatric centers, and consumer subscription investors",
+    links: { website: "https://vladistation.com/" }
   }
 ];

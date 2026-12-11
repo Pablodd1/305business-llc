@@ -364,6 +364,20 @@
             "src": "/images/ventures/maca-locator-3.webp",
             "label": "INVESTOR & NEW-OWNER SCORECARD"
         }
+    ],
+    "vladistation-kids": [
+        {
+            "src": "/images/ventures/vladistation-kids-1.webp",
+            "label": "VLADISTATION KIDS — REAL-WORLD APPLICATION"
+        },
+        {
+            "src": "/images/ventures/vladistation-kids-2.webp",
+            "label": "SYSTEM CAPABILITIES & ARCHITECTURE"
+        },
+        {
+            "src": "/images/ventures/vladistation-kids-3.webp",
+            "label": "INVESTOR & NEW-OWNER SCORECARD"
+        }
     ]
 };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
