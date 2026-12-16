@@ -1,3 +1,9 @@
-# Reconciliation, 2026-12-16
+# Portfolio reconciliation — December 16, 2026
 
-25 existing venture records are preserved, including existing prices and statuses. 19 new project and brand records were added to a separate no-sale showcase. All have static internal pages and are linked in the searchable archive. Hard-coded 24/26/27 venture counts and external claims on pre-existing sales pages still require a dedicated reconciliation and pricing approval. This branch has not verified any project's production deployment.
+- Confirmed 27 existing acquisition venture records in `ventures/data.js`, including `vladistation-kids` and `maca-locator`.
+- Added 18 non-acquisition showcase records in `projects/data.js`, for 45 combined registry records.
+- No existing sale prices or venture entries were changed.
+- New searchable project directory, 18 project detail links, and homepage horizontal-scroll showcase.
+- Existing venture directory and homepage advertise 27; historical web caches may show stale 24 or 26.
+- No blanket claims of production readiness for unverified projects. Brand and project ownership, functionality and links require confirmation.
+- Vercel preview builds should be tested on public custom domain; actual DNS/production mapping requires verification.
