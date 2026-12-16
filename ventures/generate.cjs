@@ -120,24 +120,7 @@ function ventureImage(v) {
   return ventureGallery(v)[0].src;
 }
 
-function valuationContext(v) {
-  const replaceLow = Math.round((v.price * 2.5) / 500) * 500;
-  const replaceHigh = Math.round((v.price * 4.5) / 500) * 500;
-  const stageNotes = {
-    'LIVE': 'Deployed, live operating software with verified end-to-end workflows — priced on 2026 micro-SaaS asset multiples for fast operator acquisition.',
-    'PRODUCTION': 'Production-ready architecture tested on real workflows — priced below custom agency build cost for immediate commercial deployment.',
-    'FUNCTIONAL': 'Working functional platform ready for branding, customer onboarding, and commercial rollout.',
-    'PILOT': 'Active pilot-stage system ready for a buyer to scale into full commercial accounts.',
-    'IN DEVELOPMENT': 'Core architecture and product modules built; discounted to reflect remaining go-to-market polish.',
-    'PROTOTYPE': 'Validated working prototype priced as a high-leverage technical head start over building from zero.',
-    'R&D': 'Applied R&D engine priced for technical buyers or studios seeking proprietary IP without months of research.',
-    'AVAILABLE': 'Turnkey, ready-to-deploy business system priced competitively below custom agency development.'
-  };
-  return {
-    replaceRange: `${fmt(replaceLow)}–${fmt(replaceHigh)}`,
-    stageNote: stageNotes[v.status] || 'Priced on 2026 micro-SaaS asset benchmarks with transparent stage labeling.'
-  };
-}
+function valuationContext(v) { return {replaceRange: 'not independently assessed',stageNote:'Development stage is seller-reported. Verify the product, code ownership, deployment, customer data and operating costs before purchase.'}; }
 
 function page(v, related) {
   const gallery = ventureGallery(v);
@@ -245,14 +228,14 @@ ${NAV}
                         <div class="grid sm:grid-cols-2 gap-4 mb-5">
                             <div class="module-block p-4">
                                 <div class="module-head mb-2"><i class="fas fa-wallet mr-2"></i>CAPITAL INVESTOR ADVANTAGE</div>
-                                <p class="text-white/80 text-sm leading-relaxed">Own 100% of this business for <strong class="text-white">${fmt(v.price)} one-time</strong> (or <strong class="text-[#00FF88]">${fmt(v.monthly)}/mo × 18</strong> lease-to-own) instead of risking <strong class="text-white">${valCtx.replaceRange}</strong> and 6–12 months hiring developers from scratch.</p>
+                                <p class="text-white/80 text-sm leading-relaxed">Own 100% of this business for <strong class="text-white">${fmt(v.price)} one-time</strong> (or <strong class="text-[#00FF88]">${fmt(v.monthly)}/mo × 18</strong> lease-to-own) with a payment-plan total of <strong class="text-white">${fmt(v.monthly*18)}</strong>. This is an asking offer, not a certified appraisal; verify scope and transfer terms.</p>
                                 <p class="text-white/55 text-xs mt-2 leading-relaxed">${valCtx.stageNote}</p>
                             </div>
                             <div class="module-block p-4">
                                 <div class="module-head mb-2"><i class="fas fa-rocket mr-2"></i>ZERO CODING NEEDED TO OPERATE</div>
-                                <div class="spec-row"><i class="fas fa-check"></i><span>Deployed under your own brand &amp; domain — you focus on customers &amp; sales</span></div>
+                                <div class="spec-row"><i class="fas fa-check"></i><span>Branded deployment scope agreed in writing</span></div>
                                 <div class="spec-row"><i class="fas fa-check"></i><span>1-on-1 owner handover + ongoing technical maintenance available</span></div>
-                                <div class="spec-row"><i class="fas fa-check"></i><span>100% source code &amp; IP assignment upon payoff · $0 broker commission</span></div>
+                                <div class="spec-row"><i class="fas fa-check"></i><span>Source code and IP transfer subject to ownership verification and signed terms</span></div>
                             </div>
                         </div>
                         <div class="module-block p-4 mb-4">
@@ -322,7 +305,7 @@ ${NAV}
                         <div class="mono text-4xl font-bold text-white mt-2">${fmt(v.price)}</div>
                         <div class="text-white/60 text-sm">one-time acquisition</div>
                         <div class="mono text-xl font-bold text-emerald-400 mt-2">${fmt(v.monthly)}<span class="text-white/60 text-xs font-normal">/mo × 18</span></div>
-                        <div class="text-white/60 text-sm mb-1">monthly plan — maintenance & updates included</div>
+                        <div class="text-white/60 text-sm mb-1">monthly plan — total ${fmt(v.monthly*18)} · stated maintenance included</div>
                         <div class="text-white/40 text-xs mb-5">${sup} · Open to offers</div>
                         <form onsubmit="return offerSubmit(event,'${v.slug}','${esc(v.name)}',${v.price})" class="flex flex-col gap-3">
                             <input required name="name" class="tech-input px-4 py-3 text-sm w-full" placeholder="YOUR NAME" />
