@@ -136,13 +136,13 @@
     }
     </script>
     <script>window.EMAIL_SERVER_URL = 'https://305business-llc.vercel.app';</script>
-    <script src="supabase-client.js"></script>
+    <script src="supabase-client.js?v=3"></script>
     <script src="js/auth.js" type="module"></script>
     <script src="js/nav.js" type="module"></script>
     <script src="ventures/data.js"></script>
     <script src="ventures/media.js?v=2"></script>
     <script src="js/email-notify.js"></script>
-    <script src="js/growth-tools.js?v=2" defer></script>
+    <script src="js/growth-tools.js?v=3" defer></script>
 
     <!-- Agentic Website Engine -->
     <script src="agentic-config.js"></script>
@@ -312,9 +312,9 @@
             background: rgba(255,255,255,0.02);
         }
 
-        /* Blueprint Navigation - Sky blue */
+        /* Blueprint Navigation - high-opacity navy so scrolled text never ghosts behind logo */
         .blueprint-nav {
-            background: rgba(26,74,122,0.95);
+            background: rgba(10,32,60,0.97);
             border-bottom: 1.5px solid rgba(255,255,255,0.2);
         }
 
@@ -499,19 +499,26 @@
             to { stroke-dashoffset: -100; }
         }
 
-        /* Floating Data Points */
+        /* Floating Data Points — high-contrast dark pill backing over skyline */
         .data-point {
             position: absolute;
             font-family: 'JetBrains Mono', monospace;
             font-size: 10px;
-            color: rgba(255,255,255,0.3);
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: rgba(255,255,255,0.92);
+            background: rgba(10,22,40,0.78);
+            border: 1px solid rgba(255,255,255,0.22);
+            padding: 4px 10px;
+            border-radius: 999px;
+            backdrop-filter: blur(4px);
             animation: floatData 8s ease-in-out infinite;
         }
         @keyframes floatData {
-            0%, 100% { transform: translate(0, 0); opacity: 0.3; }
-            25% { transform: translate(10px, -15px); opacity: 0.6; }
-            50% { transform: translate(-5px, -25px); opacity: 0.3; }
-            75% { transform: translate(15px, -10px); opacity: 0.5; }
+            0%, 100% { transform: translate(0, 0); opacity: 0.88; }
+            25% { transform: translate(10px, -15px); opacity: 1; }
+            50% { transform: translate(-5px, -25px); opacity: 0.85; }
+            75% { transform: translate(15px, -10px); opacity: 0.96; }
         }
 
         /* Modal - Sky blue */
@@ -589,6 +596,12 @@
         .heat-hot { border-color: #EF4444 !important; background: rgba(239,68,68,0.08) !important; }
         .heat-warm { border-color: #F97316 !important; background: rgba(249,115,22,0.08) !important; }
         .heat-trending { border-color: #EAB308 !important; background: rgba(234,179,8,0.08) !important; }
+        /* Footer & body copy legibility — accessible contrast on blueprint navy */
+        footer .text-white\/30 { color: rgba(255,255,255,0.78); }
+        footer a.text-white\/30:hover { color: #ffffff; }
+        footer .text-white\/40 { color: rgba(255,255,255,0.75); }
+        section p.text-white\/40, section p.text-white\/30, #calendly-embed .text-white\/30 { color: rgba(255,255,255,0.72); }
+        .blueprint-nav a.tech-label { font-size: 11px; }
     </style>
 
 <!-- Schema.org: Organization -->
@@ -659,7 +672,7 @@
   "@type": "FAQPage",
   "mainEntity": [
     { "@type": "Question", "name": "What is 305business.llc?", "acceptedAnswer": { "@type": "Answer", "text": "305business.llc is Miami's premier business marketplace connecting buyers and sellers of small businesses across South Florida. We specialize in restaurants, retail, healthcare practices, tech startups, and service businesses." } },
-    { "@type": "Question", "name": "How much does it cost to list a business for sale?", "acceptedAnswer": { "@type": "Answer", "text": "Listing your business on 305business.llc is free for sellers. We charge buyers a finder's fee only upon successful transaction closing." } },
+    { "@type": "Question", "name": "How much does it cost to list a business for sale?", "acceptedAnswer": { "@type": "Answer", "text": "Listing your business on 305business.llc is free for sellers. We charge $0 commission, $0 success fees, and $0 finder's fees — buyers and sellers connect directly." } },
     { "@type": "Question", "name": "How much is a business valuation?", "acceptedAnswer": { "@type": "Answer", "text": "Professional business valuation costs $495. This includes a comprehensive analysis of financials, market position, industry comparables, and growth potential." } },
     { "@type": "Question", "name": "Do you help with financial forecasting?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Financial forecasting service is $895 and includes 3-year projections, scenario modeling, and investor-ready documentation." } },
     { "@type": "Question", "name": "Can you create an investor pitch deck?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Our investor pitch deck service costs $695 and includes professional design, market analysis, financial projections, and a compelling growth narrative." } },
@@ -736,44 +749,27 @@
     <nav class="blueprint-nav fixed top-0 left-0 right-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
+                <div class="flex items-center gap-2 shrink-0 cursor-pointer" onclick="showPage('home')">
                     <img src="305business-logo-transparent.png" alt="305business" class="h-8 w-auto">
-                    <div>
+                    <div class="whitespace-nowrap">
                         <span class="font-bold text-lg text-white tracking-wider">305business</span>
-                        <span class="tech-label ml-2">.LLC</span>
+                        <span class="tech-label ml-1 hidden xl:inline">.LLC</span>
                     </div>
                 </div>
                 <!-- Desktop Navigation -->
-                <div class="hidden md:flex items-center gap-4">
-                    <a href="#market" class="tech-label hover:text-white/60 transition" data-i18n="nav_market">MERCADO</a>
-                    <a href="#search" class="tech-label hover:text-white/60 transition" data-i18n="nav_search">SEARCH</a>
-                    <a href="#listings" class="tech-label hover:text-white/60 transition" data-i18n="nav_listings">LISTINGS</a>
-                    <a href="#matching" class="tech-label hover:text-white/60 transition" data-i18n="nav_match">AI MATCH</a>
-                    <a href="/ventures/" class="tech-label hover:text-white/60 transition">EMPRESAS</a>
-                    <a href="#wealth-intelligence" class="tech-label hover:text-white/60 transition whitespace-nowrap">PROSPERIDAD</a>
-                    <a href="how-it-works.html" class="tech-label hover:text-white/60 transition whitespace-nowrap" data-i18n="nav_process">CÓMO FUNCIONA</a>
+                <div class="hidden md:flex items-center gap-3 lg:gap-4 min-w-0">
+                    <a href="#market" class="tech-label hover:text-white/60 transition whitespace-nowrap" data-i18n="nav_market">MERCADO</a>
+                    <a href="#search" class="tech-label hover:text-white/60 transition whitespace-nowrap hidden lg:inline" data-i18n="nav_search">BUSCAR</a>
+                    <a href="#listings" class="tech-label hover:text-white/60 transition whitespace-nowrap" data-i18n="nav_listings">LISTADOS</a>
+                    <a href="#matching" class="tech-label hover:text-white/60 transition whitespace-nowrap hidden lg:inline" data-i18n="nav_match">MATCH IA</a>
+                    <a href="/ventures/" class="tech-label hover:text-white/60 transition whitespace-nowrap">EMPRESAS</a>
+                    <a href="#wealth-intelligence" class="tech-label hover:text-white/60 transition whitespace-nowrap hidden xl:inline">PROSPERIDAD</a>
+                    <a href="how-it-works.html" class="tech-label hover:text-white/60 transition whitespace-nowrap" data-i18n="nav_process">PROCESO</a>
                     <div id="lang-toggle" class="shrink-0"></div>
-                    <button onclick="window.location.href='list-business.html'" class="schematic-btn px-3 py-1.5 whitespace-nowrap shrink-0" data-i18n="nav_list_business">
-                        <span class="relative z-10">+ LISTAR EMPRESA</span>
-                    </button>
-                    <div id="nav-auth" class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+                    <div id="nav-auth" class="flex items-center gap-2 shrink-0 whitespace-nowrap ml-1">
                         <!-- Auth links injected by auth.js -->
-                        <a href="/login.html" class="text-white/80 hover:text-white transition text-xs font-medium whitespace-nowrap">Entrar</a>
+                        <a href="/login.html" class="text-white/85 hover:text-white transition text-xs font-medium whitespace-nowrap">Entrar</a>
                         <a href="/signup.html" class="bg-[#23d9b0] text-[#050249] px-2.5 py-1.5 rounded-lg text-xs font-bold hover:bg-[#1bc9a0] transition whitespace-nowrap">Comenzar</a>
-                    </div>
-                    <div class="hidden xl:flex items-center gap-2 shrink-0">
-                        <a href="https://t.me/28729102e2163caa3555992f580e1013" target="_blank" class="text-white/60 hover:text-white transition" title="Telegram">
-                            <i class="fab fa-telegram text-lg"></i>
-                        </a>
-                        <a href="https://wa.me/17866432099" target="_blank" class="text-white/60 hover:text-white transition" title="WhatsApp">
-                            <i class="fab fa-whatsapp text-lg"></i>
-                        </a>
-                        <a href="https://instagram.com/305business" target="_blank" class="text-white/60 hover:text-white transition" title="Instagram">
-                            <i class="fab fa-instagram text-lg"></i>
-                        </a>
-                        <a href="https://facebook.com/305business" target="_blank" class="text-white/60 hover:text-white transition" title="Facebook">
-                            <i class="fab fa-facebook text-lg"></i>
-                        </a>
                     </div>
                 </div>
 
@@ -788,12 +784,17 @@
         <div id="mobileMenu" class="hidden md:hidden fixed inset-0 bg-[#0a1628]/95 z-50 pt-16">
             <div class="flex flex-col items-center gap-6 py-8">
                 <a href="#market" class="text-white text-lg" onclick="toggleMobileMenu()">MERCADO</a>
-                <a href="#search" class="text-white text-lg" onclick="toggleMobileMenu()">SEARCH</a>
-                <a href="#listings" class="text-white text-lg" onclick="toggleMobileMenu()">LISTINGS</a>
-                <a href="#matching" class="text-white text-lg" onclick="toggleMobileMenu()">AI MATCH</a>
+                <a href="#search" class="text-white text-lg" onclick="toggleMobileMenu()">BUSCAR</a>
+                <a href="#listings" class="text-white text-lg" onclick="toggleMobileMenu()">LISTADOS</a>
+                <a href="#matching" class="text-white text-lg" onclick="toggleMobileMenu()">MATCH IA</a>
                 <a href="/ventures/" class="text-white text-lg" onclick="toggleMobileMenu()">EMPRESAS</a>
+                <a href="#wealth-intelligence" class="text-white text-lg" onclick="toggleMobileMenu()">PROSPERIDAD</a>
                 <a href="how-it-works.html" class="text-white text-lg" onclick="toggleMobileMenu()">CÓMO FUNCIONA</a>
-                <div id="lang-toggle-mobile" style="margin-top:0.5rem;"></div>
+                <div class="flex items-center gap-3">
+                    <a href="/login.html" class="text-white/85 hover:text-white text-sm font-medium px-3 py-2">Entrar</a>
+                    <a href="/signup.html" class="bg-[#23d9b0] text-[#050249] px-4 py-2 rounded-lg text-sm font-bold hover:bg-[#1bc9a0] transition">Comenzar</a>
+                </div>
+                <div id="lang-toggle-mobile" style="margin-top:0.25rem;"></div>
                 <button onclick="window.location.href='list-business.html'" class="schematic-btn px-6 py-3">
                     <span class="relative z-10">+ LISTAR EMPRESA</span>
                 </button>
@@ -985,7 +986,7 @@
                     <div class="inset-view p-6" data-view="RUTA 01 · CAPITAL SIN RUMBO">
                         <div class="text-[#00FF88] font-mono text-xs font-bold mb-2">¿NO SABE DÓNDE INVERTIR?</div>
                         <h3 class="text-lg font-bold text-white mb-2">Sea Dueño del 100% Ahorrando 80–90% del Costo</h3>
-                        <p class="text-white/70 text-sm leading-relaxed">Desarrollar cualquiera de estas 26 plataformas desde cero cuesta entre $15,000 y $140,000+. Aquí adquiere el activo listo hoy mismo con $0 comisión de intermediarios.</p>
+                        <p class="text-white/70 text-sm leading-relaxed">Desarrollar cualquiera de estas 27 plataformas desde cero cuesta entre $15,000 y $140,000+. Aquí adquiere el activo listo hoy mismo con $0 comisión de intermediarios.</p>
                     </div>
                     <div class="inset-view p-6" data-view="RUTA 02 · EMPRENDER SIN PROGRAMAR">
                         <div class="text-[#00D4FF] font-mono text-xs font-bold mb-2">¿QUIERE ABRIR SU PROPIO NEGOCIO?</div>
@@ -1001,7 +1002,7 @@
                 <div class="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
                     <div class="text-white/80 text-xs sm:text-sm"><strong class="text-white">¿Quiere orientación personalizada según su presupuesto?</strong> Agende una llamada gratuita de 15 minutos.</div>
                     <div class="flex flex-wrap gap-3">
-                        <button onclick="document.getElementById('ventures').scrollIntoView({behavior:'smooth'})" class="schematic-btn px-5 py-2.5 text-xs"><span class="relative z-10">COMPARAR LOS 26 NEGOCIOS ↓</span></button>
+                        <button onclick="document.getElementById('ventures').scrollIntoView({behavior:'smooth'})" class="schematic-btn px-5 py-2.5 text-xs"><span class="relative z-10">COMPARAR LOS 27 NEGOCIOS ↓</span></button>
                         <a href="https://www.aidynamic.pro/booking?service=free_ai_consultation" target="_blank" rel="noopener noreferrer" class="schematic-btn px-5 py-2.5 text-xs" style="border-color:#00D4FF"><span class="relative z-10 text-[#00D4FF]">AGENDAR LLAMADA GRATIS 15 MIN →</span></a>
                     </div>
                 </div>
@@ -1117,12 +1118,13 @@
                 var fmt = function(n){ return '$' + n.toLocaleString('en-US'); };
                 var STATUS_COLOR = {'LIVE':'#00FF88','PRODUCTION':'#00FF88','FUNCTIONAL':'#ffffff','PILOT':'#FFC107','IN DEVELOPMENT':'#00D4FF','R&D':'#d98ae8','PROTOTYPE':'#FF006E','AVAILABLE':'#7db8ff'};
                 var sc = function(s){ var c = STATUS_COLOR[s] || '#fff'; return 'color:' + c + ';border-color:' + c + '55;background:' + c + '12'; };
-                function card(v){
+                function card(v, idx){
                     var media = (window.VENTURE_MEDIA && window.VENTURE_MEDIA[v.slug]) || [];
                     var photo = media[0] ? media[0].src : '/images/ventures-studio.webp';
+                    var loadAttr = idx < 6 ? 'loading="eager"' : 'loading="lazy"';
                     return '<article class="tech-card flex flex-col overflow-hidden">' +
-                        '<a href="/ventures/' + v.slug + '.html" class="block relative overflow-hidden border-b border-white/15" aria-label="' + v.name + '">' +
-                            '<img src="' + photo + '" alt="' + v.name + '" width="1280" height="720" loading="lazy" class="w-full h-44 object-cover hover:scale-105 transition duration-500">' +
+                        '<a href="/ventures/' + v.slug + '.html" class="block relative overflow-hidden border-b border-white/15 bg-[#0b1e36]" aria-label="' + v.name + '">' +
+                            '<img src="' + photo + '" alt="' + v.name + '" width="1280" height="720" ' + loadAttr + ' class="w-full h-44 object-cover hover:scale-105 transition duration-500">' +
                             '<span class="absolute bottom-2 right-2 bg-[#0a1628]/85 border border-white/20 px-2 py-0.5 tech-label" style="font-size:9px;color:#00D4FF">3 VISUALES · SIN PROGRAMAR</span>' +
                         '</a>' +
                         '<div class="p-5 flex flex-col flex-1">' +
@@ -1209,13 +1211,13 @@
                             </select>
                         </div>
                         <div>
-                            <label class="tech-label block mb-2">INDUSTRY</label>
+                            <label class="tech-label block mb-2">INDUSTRIA</label>
                             <select id="buyerIndustry" class="tech-input w-full px-4 py-3 text-sm">
                                 <option value="">CUALQUIER_INDUSTRIA</option>
                                 <option value="restaurant">RESTAURANTE/COMIDA</option>
                                 <option value="retail">RETAIL</option>
-                                <option value="service">SERVICE</option>
-                                <option value="tech">TECHNOLOGY</option>
+                                <option value="service">SERVICIOS</option>
+                                <option value="tech">TECNOLOGÍA</option>
                                 <option value="healthcare">SALUD</option>
                             </select>
                         </div>
@@ -1243,7 +1245,7 @@
                         <p class="text-white/40">Aún no hay negocios listados — el buscador funciona cuando haya listados reales. Liste el suyo primero.</p>
                         <a href="list-business.html" class="schematic-btn inline-block mt-4 px-6 py-2"><span class="relative z-10">LISTE SU NEGOCIO</span></a>
                     </div>
-                </div>                </div>
+                </div>
             </div>
         </div>
     </section>
@@ -1281,8 +1283,8 @@
             <!-- Empty State -->
             <div id="trendingEmpty" class="text-center py-12" style="display:none;">
                 <i class="fas fa-fire text-4xl text-white/20 mb-4"></i>
-                <p class="text-white/60"><p class="text-white/60">Aún no hay actividad de compradores — el mapa se activa cuando haya listados reales.</p>
-                <p class="text-white/60"><a href="list-business.html" class="schematic-btn inline-block mt-4 px-6 py-2"><span class="relative z-10">LISTE SU NEGOCIO — SEA EL PRIMERO</span></a>
+                <p class="text-white/75">Aún no hay actividad de compradores — el mapa se activa cuando haya listados reales.</p>
+                <a href="list-business.html" class="schematic-btn inline-block mt-4 px-6 py-2"><span class="relative z-10">LISTE SU NEGOCIO — SEA EL PRIMERO</span></a>
             </div>
         </div>
     </section>
@@ -1545,7 +1547,7 @@
                             <div class="text-white/50 text-xs mt-1">CONDADOS (DADE · BROWARD · PB)</div>
                         </div>
                         <div class="inset-view p-4 text-center" data-view="D">
-                            <div class="text-3xl font-bold text-[#FF006E] font-mono">26</div>
+                            <div class="text-3xl font-bold text-[#FF006E] font-mono">27</div>
                             <div class="text-white/50 text-xs mt-1">VENTURES PROPIOS</div>
                         </div>
                     </div>
@@ -1622,16 +1624,16 @@
                     <div class="grid md:grid-cols-2 gap-4">
                         <div>
                             <label class="tech-label block mb-2">NOMBRE_DE_LA_EMPRESA</label>
-                            <input type="text" id="contactName" class="tech-input w-full px-4 py-3 text-sm" required>
+                            <input type="text" id="contactName" class="tech-input w-full px-4 py-3 text-sm" placeholder="Su nombre o empresa" required>
                         </div>
                         <div>
                             <label class="tech-label block mb-2">CORREO_DE_CONTACTO</label>
-                            <input type="email" id="contactEmail" class="tech-input w-full px-4 py-3 text-sm" required>
+                            <input type="email" id="contactEmail" class="tech-input w-full px-4 py-3 text-sm" placeholder="usted@empresa.com" required>
                         </div>
                     </div>
                     <div>
-                        <label class="tech-label block mb-2">PHONE</label>
-                        <input type="tel" id="contactPhone" class="tech-input w-full px-4 py-3 text-sm">
+                        <label class="tech-label block mb-2">TELÉFONO</label>
+                        <input type="tel" id="contactPhone" class="tech-input w-full px-4 py-3 text-sm" placeholder="+1 (305) 555-0199">
                     </div>
                     <div>
                         <label class="tech-label block mb-2">TIPO_DE_NEGOCIO</label>
@@ -1645,7 +1647,7 @@
                             <option value="service">SERVICIOS PROFESIONALES</option>
                             <option value="automotive">AUTOMOTRIZ</option>
                             <option value="fitness">FITNESS Y BIENESTAR</option>
-                            <option value="other">OTHER</option>
+                            <option value="other">OTRO</option>
                         </select>
                     </div>
                     <div>
@@ -1663,7 +1665,7 @@
                         <textarea id="contactMessage" rows="3" class="tech-input w-full px-4 py-3 text-sm" placeholder="Describa lo que está buscando..."></textarea>
                     </div>
                     <div id="contactError" class="text-red-400 text-sm hidden"></div>
-                    <div id="contactSuccess" class="text-[#00FF88] text-sm hidden">✓ INQUIRY SUBMITTED - REF: <span id="contactRef"></span></div>
+                    <div id="contactSuccess" class="text-[#00FF88] text-sm hidden">✓ CONSULTA ENVIADA - REF: <span id="contactRef"></span></div>
                     <button type="submit" id="contactSubmitBtn" class="schematic-btn w-full py-4 mt-4">
                         <span class="relative z-10" id="contactSubmitText">ENVIAR SOLICITUD →</span>
                     </button>
@@ -1678,7 +1680,7 @@
                     const text = document.getElementById('contactSubmitText');
 
                     btn.disabled = true;
-                    text.textContent = 'SUBMITTING...';
+                    text.textContent = 'ENVIANDO...';
                     err.classList.add('hidden');
                     success.classList.add('hidden');
 
@@ -1720,7 +1722,7 @@
                         err.classList.remove('hidden');
                     } finally {
                         btn.disabled = false;
-                        text.textContent = 'SUBMIT REQUEST →';
+                        text.textContent = 'ENVIAR SOLICITUD →';
                     }
                 });
             </script>
@@ -1850,7 +1852,7 @@
                     <!-- Legal Notice for Users -->
                     <div class="mt-8 p-4 border border-white/10 bg-white/5">
                         <p class="text-white/40 text-xs leading-relaxed">
-                            <strong class="text-white/60">AVISO IMPORTANTE:</strong> 305business.LLC es una plataforma de listados que conecta compradores y vendedores. No actuamos como corredores, no negociamos ni representamos a ninguna de las partes en ninguna transacción. Todas las negociaciones, acuerdos y transacciones se realizan directamente entre compradores y vendedores. No cobramos comisiones ni tarifas de éxito. Las tarifas de listado son solo por visibilidad publicitaria. Al usar esta plataforma, usted reconoce que 305business.LLC no es un corredor con licencia y no proporciona servicios de corretaje.
+                            <strong class="text-white/90">AVISO IMPORTANTE:</strong> 305business.LLC es una plataforma de listados que conecta compradores y vendedores. No actuamos como corredores, no negociamos ni representamos a ninguna de las partes en ninguna transacción. Todas las negociaciones, acuerdos y transacciones se realizan directamente entre compradores y vendedores. No cobramos comisiones, tarifas de éxito ni cargos de intermediación. Los listados básicos son gratis ($0); cualquier ubicación destacada opcional es solo por visibilidad publicitaria. Al usar esta plataforma, usted reconoce que 305business.LLC no es un corredor con licencia y no proporciona servicios de corretaje.
                         </p>
                         <p class="text-white/40 text-xs mt-2">
                             <i class="fas fa-shield-alt mr-1"></i> Solo Plataforma — No es Corretaje · LLC de Florida · Todas las transacciones son directas entre las partes
@@ -2413,17 +2415,16 @@
         });
     </script>
     <!-- Shared Language Module -->
-    <script>try{localStorage.setItem('i18n_language','es');}catch(e){}</script>
-    <script src="shared/language-toggle.js"></script>
+    <script src="shared/language-toggle.js?v=2"></script>
     <script>
       window.__i18nBasePath = 'shared/translations/';
       document.addEventListener('DOMContentLoaded', function() {
-        LanguageToggle.init({ toggleContainerId: 'lang-toggle', basePath: 'shared/translations/' });
+        LanguageToggle.init({ toggleContainerId: 'lang-toggle', basePath: 'shared/translations/', respectPageLang: true });
       });
     </script>
     <!-- ===== AGENTIC WEBSITE ENGINE v3.0 + AI CHATBOT v3.0 ===== -->
     <script src="agentic-website-engine-v3.js"></script>
-    <script src="agentic-chatbot-v3.js"></script>
+    <script src="agentic-chatbot-v3.js?v=2"></script>
     <script src="twilio-frontend.js"></script>
     <script>window.TWILIO_API_BASE = 'https://twilio-305business.vercel.app';</script>
     <script>

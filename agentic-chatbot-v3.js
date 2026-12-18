@@ -412,13 +412,21 @@
           0%, 100% { transform: translateY(0); opacity: 0.4; }
           50% { transform: translateY(-4px); opacity: 1; }
         }
-        @media (max-width: 480px) {
+        @media (max-width: 640px) {
+          .agentic-chat-widget {
+            ${this.config.position === 'bottom-left' ? 'left: 12px;' : 'right: 12px;'}
+            bottom: 12px;
+          }
+          .agentic-chat-button {
+            width: 48px;
+            height: 48px;
+          }
           .agentic-chat-panel {
-            width: calc(100vw - 40px);
+            width: calc(100vw - 24px);
             height: 70vh;
             max-height: 70vh;
-            ${this.config.position === 'bottom-left' ? 'left: 10px;' : 'right: 10px;'}
-            bottom: 70px;
+            ${this.config.position === 'bottom-left' ? 'left: 0;' : 'right: 0;'}
+            bottom: 60px;
           }
         }
       `;

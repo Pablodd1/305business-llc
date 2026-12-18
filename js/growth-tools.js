@@ -1,7 +1,7 @@
 /**
  * 305business.llc — Bilingual Growth & Conversion Suite
  * 1) Seller Exit Commission-Savings Calculator ($0 Fee vs. 8–12% Traditional Broker)
- * 2) Turnkey Venture Matcher (Live Top-3 Ranker across all 26 Ventures + 1-Click NDA & Deck Relay)
+ * 2) Turnkey Venture Matcher (Live Top-3 Ranker across all 27 Ventures + 1-Click NDA & Deck Relay)
  * 3) Google Business Profile Review Loop & URL Query Prefill
  *
  * Strictly zero secrets in client JS; posts server-side to Vercel /api/notify (Resend + Telegram).
@@ -53,7 +53,7 @@
       sellerLeadTitle: 'EMAIL ME MY NET EXIT SHEET & FREE PRELIMINARY VALUATION',
       namePh: 'Your Full Name *',
       emailPh: 'Your Best Email *',
-      bizPh: 'Business Name or Industry (e.g. Brickell Cafe, Dental Clinic)',
+      bizPh: 'Business or Industry (e.g. Cafe)',
       phonePh: 'Phone / WhatsApp (optional)',
       sellerSubmit: 'SEND MY EXIT SAVINGS & VALUATION BRIEF →',
       sending: 'SENDING...',
@@ -114,7 +114,7 @@
       sellerLeadTitle: 'RECIBIR MI HOJA DE AHORRO Y VALORACIÓN PRELIMINAR GRATIS',
       namePh: 'Su Nombre Completo *',
       emailPh: 'Su Mejor Correo *',
-      bizPh: 'Nombre o Giro del Negocio (ej. Restaurante Brickell, Clínica)',
+      bizPh: 'Negocio o Giro (ej. Restaurante)',
       phonePh: 'Teléfono / WhatsApp (opcional)',
       sellerSubmit: 'ENVIAR MI CÁLCULO Y SOLICITAR VALORACIÓN →',
       sending: 'ENVIANDO...',
@@ -250,7 +250,7 @@
     };
 
     container.innerHTML =
-      '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">' +
+      '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 sm:pb-0">' +
       '<div class="tech-border p-6 sm:p-10" style="background:rgba(10,22,40,0.92);color-scheme:dark;">' +
       '<div class="text-center mb-8">' +
       '<span class="tech-label block mb-2 text-[#23d9b0]">' + esc(t.sheet) + '</span>' +
@@ -587,7 +587,7 @@
     var lang = detectLang(el);
     var t = COPY[lang] || COPY.en;
     el.innerHTML =
-      '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">' +
+      '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 sm:pb-0">' +
       '<div class="inset-view p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border border-[#23d9b0]/35" data-view="GOOGLE REVIEWS · MIAMI">' +
       '<div>' +
       '<div class="tech-label text-[#23d9b0] mb-1">' + esc(t.reviewBarLabel) + '</div>' +

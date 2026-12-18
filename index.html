@@ -170,12 +170,12 @@
     <script>window.EMAIL_SERVER_URL = 'https://305business-llc.vercel.app';</script>
     <script src="/ventures/data.js"></script>
     <script src="/ventures/art.js?v=2"></script>
-    <script src="supabase-client.js"></script>
+    <script src="supabase-client.js?v=3"></script>
     <script src="js/auth.js" type="module"></script>
     <script src="js/nav.js" type="module"></script>
     <script src="ventures/media.js?v=2"></script>
     <script src="js/email-notify.js"></script>
-    <script src="js/growth-tools.js?v=2" defer></script>
+    <script src="js/growth-tools.js?v=3" defer></script>
 
     <!-- PostHog Analytics & Marketplace Funnel (active when window.POSTHOG_KEY is configured) -->
     <script>
@@ -332,9 +332,9 @@
             background: rgba(255,255,255,0.02);
         }
 
-        /* Blueprint Navigation - Sky blue */
+        /* Blueprint Navigation - high-opacity navy so scrolled text never ghosts behind logo */
         .blueprint-nav {
-            background: rgba(26,74,122,0.95);
+            background: rgba(10,32,60,0.97);
             border-bottom: 1.5px solid rgba(255,255,255,0.2);
         }
 
@@ -519,19 +519,26 @@
             to { stroke-dashoffset: -100; }
         }
 
-        /* Floating Data Points */
+        /* Floating Data Points — high-contrast dark pill backing over skyline */
         .data-point {
             position: absolute;
             font-family: 'JetBrains Mono', monospace;
             font-size: 10px;
-            color: rgba(255,255,255,0.3);
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: rgba(255,255,255,0.92);
+            background: rgba(10,22,40,0.78);
+            border: 1px solid rgba(255,255,255,0.22);
+            padding: 4px 10px;
+            border-radius: 999px;
+            backdrop-filter: blur(4px);
             animation: floatData 8s ease-in-out infinite;
         }
         @keyframes floatData {
-            0%, 100% { transform: translate(0, 0); opacity: 0.3; }
-            25% { transform: translate(10px, -15px); opacity: 0.6; }
-            50% { transform: translate(-5px, -25px); opacity: 0.3; }
-            75% { transform: translate(15px, -10px); opacity: 0.5; }
+            0%, 100% { transform: translate(0, 0); opacity: 0.88; }
+            25% { transform: translate(10px, -15px); opacity: 1; }
+            50% { transform: translate(-5px, -25px); opacity: 0.85; }
+            75% { transform: translate(15px, -10px); opacity: 0.96; }
         }
 
         /* Modal - Sky blue */
@@ -632,9 +639,10 @@
         .lang-bar { position: fixed; top: 4.25rem; right: 1rem; z-index: 40; }
         @media (max-width: 768px) { .lang-bar { display: none; } }
 
-        /* Footer legibility — near-white text */
-        footer .text-white\/30 { color: rgba(255,255,255,0.75); }
+        /* Footer & body copy legibility — accessible contrast on blueprint navy */
+        footer .text-white\/30 { color: rgba(255,255,255,0.78); }
         footer a.text-white\/30:hover { color: #ffffff; }
+        main p.text-white\/40, section p.text-white\/40, section p.text-white\/30, #calendly-embed .text-white\/30 { color: rgba(255,255,255,0.72); }
 
         /* Legal notice — full-width band across the footer */
         .legal-wide { border: 1.5px dashed rgba(255,255,255,0.25); background: rgba(255,255,255,0.05); }
@@ -708,7 +716,7 @@
   "@type": "FAQPage",
   "mainEntity": [
     { "@type": "Question", "name": "What is 305business.llc?", "acceptedAnswer": { "@type": "Answer", "text": "305business.llc is Miami's premier business marketplace connecting buyers and sellers of small businesses across South Florida. We specialize in restaurants, retail, healthcare practices, tech startups, and service businesses." } },
-    { "@type": "Question", "name": "How much does it cost to list a business for sale?", "acceptedAnswer": { "@type": "Answer", "text": "Listing your business on 305business.llc is free for sellers. We charge buyers a finder's fee only upon successful transaction closing." } },
+    { "@type": "Question", "name": "How much does it cost to list a business for sale?", "acceptedAnswer": { "@type": "Answer", "text": "Listing your business on 305business.llc is free for sellers. We charge $0 commission, $0 success fees, and $0 finder's fees — buyers and sellers connect directly." } },
     { "@type": "Question", "name": "How much is a business valuation?", "acceptedAnswer": { "@type": "Answer", "text": "Professional business valuation costs $495. This includes a comprehensive analysis of financials, market position, industry comparables, and growth potential." } },
     { "@type": "Question", "name": "Do you help with financial forecasting?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Financial forecasting service is $895 and includes 3-year projections, scenario modeling, and investor-ready documentation." } },
     { "@type": "Question", "name": "Can you create an investor pitch deck?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Our investor pitch deck service costs $695 and includes professional design, market analysis, financial projections, and a compelling growth narrative." } },
@@ -824,8 +832,14 @@
                 <a href="#listings" class="text-white text-lg" onclick="toggleMobileMenu()">LISTINGS</a>
                 <a href="#matching" class="text-white text-lg" onclick="toggleMobileMenu()">AI MATCH</a>
                 <a href="/ventures/" class="text-white text-lg" onclick="toggleMobileMenu()">VENTURES</a>
+                <a href="#wealth-intelligence" class="text-white text-lg" onclick="toggleMobileMenu()">WEALTH</a>
                 <a href="how-it-works.html" class="text-white text-lg" onclick="toggleMobileMenu()">HOW IT WORKS</a>
-                <div id="lang-toggle-mobile" style="margin-top:0.5rem;"></div>
+                <a href="list-business.html" class="schematic-btn px-6 py-3 text-sm" onclick="toggleMobileMenu()"><span class="relative z-10">+ LIST BUSINESS</span></a>
+                <div class="flex items-center gap-3 mt-1">
+                    <a href="/login.html" class="text-white/85 hover:text-white text-sm font-medium px-3 py-2">Log In</a>
+                    <a href="/signup.html" class="bg-[#23d9b0] text-[#050249] px-4 py-2 rounded-lg text-sm font-bold hover:bg-[#1bc9a0] transition">Get Started</a>
+                </div>
+                <div id="lang-toggle-mobile" style="margin-top:0.25rem;"></div>
                 <div class="flex items-center gap-6 mt-4">
                     <a href="https://t.me/28729102e2163caa3555992f580e1013" target="_blank" class="text-white/60 hover:text-white">
                         <i class="fab fa-telegram text-2xl"></i>
@@ -1034,7 +1048,7 @@
                     <div class="inset-view p-6" data-view="PATH 01 · INVESTORS WITH CAPITAL">
                         <div class="text-[#00FF88] font-mono text-xs font-bold mb-2">UNSURE WHERE TO INVEST?</div>
                         <h3 class="text-lg font-bold text-white mb-2">Own a Tangible Asset at 80–90% Below Build Cost</h3>
-                        <p class="text-white/70 text-sm leading-relaxed">Hiring developers to build any of these 26 platforms from scratch costs $15,000–$140,000+ and takes 6–12 months. Here you acquire the working asset today—with $0 broker or finder's fees.</p>
+                        <p class="text-white/70 text-sm leading-relaxed">Hiring developers to build any of these 27 platforms from scratch costs $15,000–$140,000+ and takes 6–12 months. Here you acquire the working asset today—with $0 broker or finder's fees.</p>
                     </div>
                     <div class="inset-view p-6" data-view="PATH 02 · FIRST-TIME BUSINESS OWNERS">
                         <div class="text-[#00D4FF] font-mono text-xs font-bold mb-2">WANT TO LAUNCH YOUR OWN COMPANY?</div>
@@ -1176,7 +1190,7 @@
             <div class="text-center mb-12">
                 <span class="tech-label block mb-2">SHEET: AI-1</span>
                 <h2 class="text-3xl font-bold text-white mb-4" data-i18n="section_matching">AI-POWERED MATCHING</h2>
-                <p class="text-white/40 max-w-2xl mx-auto">Intelligent preference matching connects buyers directly with South Florida businesses and our 26 acquirable ventures—no broker middlemen.</p>
+                <p class="text-white/70 max-w-2xl mx-auto">Intelligent preference matching connects buyers directly with South Florida businesses and our 27 acquirable ventures—no broker middlemen.</p>
             </div>
 
             <div class="grid md:grid-cols-2 gap-8">
@@ -1536,7 +1550,7 @@
                             <div class="text-white/50 text-xs mt-1">COUNTIES (DADE · BROWARD · PB)</div>
                         </div>
                         <div class="inset-view p-4 text-center" data-view="D">
-                            <div class="text-3xl font-bold text-[#FF006E] font-mono">26</div>
+                            <div class="text-3xl font-bold text-[#FF006E] font-mono">27</div>
                             <div class="text-white/50 text-xs mt-1">BUILT-IN-HOUSE VENTURES</div>
                         </div>
                     </div>
@@ -1613,16 +1627,16 @@
                     <div class="grid md:grid-cols-2 gap-4">
                         <div>
                             <label class="tech-label block mb-2">ENTITY_NAME</label>
-                            <input type="text" id="contactName" class="tech-input w-full px-4 py-3 text-sm" required>
+                            <input type="text" id="contactName" class="tech-input w-full px-4 py-3 text-sm" placeholder="Your name or company" required>
                         </div>
                         <div>
                             <label class="tech-label block mb-2">CONTACT_EMAIL</label>
-                            <input type="email" id="contactEmail" class="tech-input w-full px-4 py-3 text-sm" required>
+                            <input type="email" id="contactEmail" class="tech-input w-full px-4 py-3 text-sm" placeholder="you@company.com" required>
                         </div>
                     </div>
                     <div>
                         <label class="tech-label block mb-2">PHONE</label>
-                        <input type="tel" id="contactPhone" class="tech-input w-full px-4 py-3 text-sm">
+                        <input type="tel" id="contactPhone" class="tech-input w-full px-4 py-3 text-sm" placeholder="+1 (305) 555-0199">
                     </div>
                     <div>
                         <label class="tech-label block mb-2">BUSINESS_TYPE</label>
@@ -1850,7 +1864,7 @@
             <!-- Legal notice — spans the full width of the footer -->
             <div class="legal-wide mt-10 p-5">
                 <p class="text-white/70 text-xs leading-relaxed">
-                    <strong class="text-white">IMPORTANT NOTICE:</strong> 305business.LLC is a business listing platform that connects buyers and sellers. We do not broker, negotiate, or represent either party in any transaction. All negotiations, agreements, and transactions are conducted directly between buyers and sellers. We do not charge commissions, success fees, or finder's fees. Listing fees are for advertising visibility only. By using this platform, you acknowledge that 305business.LLC is not a licensed broker and does not provide brokerage services.
+                    <strong class="text-white">IMPORTANT NOTICE:</strong> 305business.LLC is a business listing platform that connects buyers and sellers. We do not broker, negotiate, or represent either party in any transaction. All negotiations, agreements, and transactions are conducted directly between buyers and sellers. We do not charge commissions, success fees, or finder's fees. Basic listings are $0 free; any optional featured placement is for advertising visibility only. By using this platform, you acknowledge that 305business.LLC is not a licensed broker and does not provide brokerage services.
                 </p>
                 <p class="text-white/60 text-xs mt-2">
                     <i class="fas fa-shield-alt mr-1"></i> Platform Only - Not a Brokerage · Florida LLC · All transactions are direct between parties
@@ -2411,16 +2425,16 @@
         });
     </script>
     <!-- Shared Language Module -->
-    <script src="shared/language-toggle.js"></script>
+    <script src="shared/language-toggle.js?v=2"></script>
     <script>
       window.__i18nBasePath = 'shared/translations/';
       document.addEventListener('DOMContentLoaded', function() {
-        LanguageToggle.init({ toggleContainerId: 'lang-toggle', basePath: 'shared/translations/' });
+        LanguageToggle.init({ toggleContainerId: 'lang-toggle', basePath: 'shared/translations/', respectPageLang: true });
       });
     </script>
     <!-- ===== AGENTIC WEBSITE ENGINE v3.0 + AI CHATBOT v3.0 ===== -->
     <script src="agentic-website-engine-v3.js"></script>
-    <script src="agentic-chatbot-v3.js"></script>
+    <script src="agentic-chatbot-v3.js?v=2"></script>
     <script src="twilio-frontend.js"></script>
     <script>window.TWILIO_API_BASE = 'https://twilio-305business.vercel.app';</script>
     <script>
@@ -2487,7 +2501,7 @@
             'IN DEVELOPMENT': 'color:#00D4FF;border-color:#00D4FF55;background:#00D4FF12'
         };
         function sc(s){ return SC[s] || 'color:rgba(255,255,255,0.6);border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.05)'; }
-        function card(v){
+        function card(v, idx){
             var sup = v.support ? '+ ' + fmt(v.support) + '/mo support' : 'support included';
             var art = (window.VENTURE_ART || {})[v.slug] || '';
             var caps = v.capabilities.slice(0,4).map(function(c){
@@ -2495,9 +2509,10 @@
             }).join('');
             var media = (window.VENTURE_MEDIA && window.VENTURE_MEDIA[v.slug]) || [];
             var photo = media[0] ? media[0].src : '/images/ventures-studio.webp';
+            var loadAttr = idx < 6 ? 'loading="eager"' : 'loading="lazy"';
             return '<article class="tech-card flex flex-col overflow-hidden">' +
-                '<a href="/ventures/' + v.slug + '.html" class="block relative overflow-hidden border-b border-white/15" aria-label="' + v.name + '">' +
-                    '<img src="' + photo + '" alt="' + v.name + '" width="1280" height="720" loading="lazy" class="w-full h-44 object-cover hover:scale-105 transition duration-500">' +
+                '<a href="/ventures/' + v.slug + '.html" class="block relative overflow-hidden border-b border-white/15 bg-[#0b1e36]" aria-label="' + v.name + '">' +
+                    '<img src="' + photo + '" alt="' + v.name + '" width="1280" height="720" ' + loadAttr + ' class="w-full h-44 object-cover hover:scale-105 transition duration-500">' +
                     '<span class="absolute bottom-2 right-2 bg-[#0a1628]/85 border border-white/20 px-2 py-0.5 tech-label" style="font-size:9px;color:#00D4FF">3 VISUALS \u00b7 NO CODING NEEDED</span>' +
                 '</a>' +
                 '<div class="p-5 flex flex-col flex-1">' +

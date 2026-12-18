@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Financial Forecasting — 305business.llc</title>
+    <link rel="canonical" href="https://305business.llc/financial-forecasting.html">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WTHCPMC25C"></script>
     <script>
@@ -82,10 +83,24 @@
                     <span class="font-bold text-white tracking-wider">305business</span>
                 </a>
                 <div class="hidden md:flex items-center gap-6">
-                    <a href="index.html#search" class="text-white/60 hover:text-white text-sm transition">Search</a>
-                    <a href="index.html#services" class="text-white/60 hover:text-white text-sm transition">Services</a>
-                    <a href="index.html#contact" class="text-white/60 hover:text-white text-sm transition">Contact</a>
+                    <a href="index.html#search" class="text-white/75 hover:text-white text-sm transition">Search</a>
+                    <a href="/ventures/" class="text-white/75 hover:text-white text-sm transition">Ventures</a>
+                    <a href="index.html#services" class="text-white/75 hover:text-white text-sm transition">Services</a>
+                    <a href="index.html#contact" class="text-white/75 hover:text-white text-sm transition">Contact</a>
                 </div>
+                <button type="button" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" class="md:hidden text-white p-2" onclick="var m=document.getElementById('mobileMenu');var open=m.classList.toggle('hidden')===false;this.setAttribute('aria-expanded',String(open));">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden bg-[#0a1628]/98 border-t border-white/15 px-6 py-5">
+            <div class="flex flex-col gap-4">
+                <a href="index.html" class="text-white text-base font-medium">Home</a>
+                <a href="index.html#search" class="text-white/85 text-base">Search Businesses</a>
+                <a href="/ventures/" class="text-white/85 text-base">Ventures (27)</a>
+                <a href="index.html#services" class="text-white/85 text-base">Services</a>
+                <a href="index.html#contact" class="text-white/85 text-base">Contact</a>
+                <a href="list-business.html" class="text-[#23d9b0] text-base font-semibold">+ List Business ($0)</a>
             </div>
         </div>
     </nav>

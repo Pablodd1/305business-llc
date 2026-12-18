@@ -18,9 +18,21 @@
   let onChangeCallbacks = [];
 
   // ── Language detection ──────────────────────────────────────────
-  function detectLanguage() {
+  function detectLanguage(opts = {}) {
+    const pageLang = (document.documentElement.getAttribute('lang') || '').toLowerCase().slice(0, 2);
+    const pathname = (window.location.pathname || '/').toLowerCase();
+    const isBilingualRoot = pathname === '/' || pathname.endsWith('/index.html') || pathname.endsWith('/es.html');
+
+    // Respect explicit page language on dedicated EN/ES pages so visiting /es.html
+    // never bleeds Spanish onto / or vice versa via localStorage.
+    if ((opts.respectPageLang !== false) && isBilingualRoot && SUPPORTED_LANGS.includes(pageLang)) {
+      return pageLang;
+    }
+
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored && SUPPORTED_LANGS.includes(stored)) return stored;
+
+    if (SUPPORTED_LANGS.includes(pageLang)) return pageLang;
 
     const browserLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
     if (browserLang.startsWith('es')) return 'es';
@@ -147,10 +159,11 @@
       .lang-toggle-wrapper {
         display: inline-flex;
         gap: 2px;
-        background: rgba(255,255,255,0.08);
-        border: 1px solid rgba(255,255,255,0.15);
+        background: rgba(10, 22, 40, 0.94);
+        border: 1px solid rgba(35, 217, 176, 0.45);
         border-radius: 8px;
         padding: 3px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
         backdrop-filter: blur(10px);
       }
       .lang-btn {
@@ -160,24 +173,24 @@
         padding: 5px 10px;
         border: none;
         background: transparent;
-        color: rgba(255,255,255,0.6);
+        color: rgba(255, 255, 255, 0.85);
         font-family: inherit;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.03em;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
         cursor: pointer;
         border-radius: 6px;
-        transition: all 0.25s ease;
+        transition: all 0.2s ease;
         white-space: nowrap;
       }
       .lang-btn:hover {
-        background: rgba(255,255,255,0.1);
-        color: rgba(255,255,255,0.9);
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
       }
       .lang-btn.active {
-        background: rgba(255,255,255,0.18);
-        color: #fff;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        background: #23d9b0;
+        color: #050249;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
       }
       .lang-flag {
         font-size: 0.9rem;
@@ -209,9 +222,15 @@
 
     injectStyles();
 
-    currentLang = detectLanguage();
+    currentLang = detectLanguage(opts);
     const data = await loadTranslations(currentLang);
-    applyTranslations(data);
+    // Avoid overwriting hardcoded page copy with stale JSON when already matching explicit page lang
+    const pageLang = (document.documentElement.getAttribute('lang') || '').toLowerCase().slice(0, 2);
+    const pathname = (window.location.pathname || '/').toLowerCase();
+    const isBilingualRoot = pathname === '/' || pathname.endsWith('/index.html') || pathname.endsWith('/es.html');
+    if (!(isBilingualRoot && currentLang === pageLang)) {
+      applyTranslations(data);
+    }
 
     // Render toggle if container exists or wait for DOM ready
     if (document.getElementById(toggleContainerId)) {

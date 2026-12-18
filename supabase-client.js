@@ -8,14 +8,14 @@
 //              La Jefatura backend (/api/lead) → stored in mc.db + Telegram alert
 //              to the CEO. Belt and suspenders with js/deal-flow.js.
 
-const SUPABASE_URL = 'https://fjeubuopladzxxswomko.supabase.co';
+const SUPABASE_URL = (typeof window !== 'undefined' && window.SUPABASE_URL_OVERRIDE) || 'https://fjeubuopladzxxswomko.supabase.co';
+const LIVE_SUPABASE_ENABLED = Boolean(typeof window !== 'undefined' && window.SUPABASE_URL_OVERRIDE);
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZqZXVidW9wbGFkenh4c3dvbWtvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5MTM2NDAsImV4cCI6MjEwMjQ4OTY0MH0.QVp74zTbgUj4Me6T059TnxOKT0w7gCwp5D7gX_7li44';
 
-// La Jefatura (Mission Control) lead endpoints — same source as js/deal-flow.js
-const MC_ENDPOINTS = [
-    'https://latitude-here-windsor-radical.trycloudflare.com',
-    'http://localhost:8090'
-];
+// La Jefatura (Mission Control) lead endpoints — localhost only when running locally
+const MC_ENDPOINTS = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+    ? ['http://localhost:8090']
+    : [];
 
 const EMAIL_SERVER_URL = window.EMAIL_SERVER_URL || (window.location.hostname === 'localhost' ? 'https://305business-llc.vercel.app' : 'https://305business-llc.vercel.app');
 
@@ -86,58 +86,68 @@ class SupabaseClient {
 
     async getBusinesses(options = {}) {
         const { category, status = 'active', limit = 50, offset = 0, featured } = options;
-        try {
-            return await this.request(`businesses?status=eq.${status}&limit=${limit}&offset=${offset}&order=created_at.desc`);
-        } catch (e) {
-            let rows = this._local().filter(b => b.status === status);
-            if (category) rows = rows.filter(b => b.category === category);
-            if (featured) rows = rows.filter(b => b.featured);
-            return rows.slice(offset, offset + limit);
+        if (LIVE_SUPABASE_ENABLED) {
+            try {
+                return await this.request(`businesses?status=eq.${status}&limit=${limit}&offset=${offset}&order=created_at.desc`);
+            } catch (e) { /* fall through to local */ }
         }
+        let rows = this._local().filter(b => b.status === status);
+        if (category) rows = rows.filter(b => b.category === category);
+        if (featured) rows = rows.filter(b => b.featured);
+        return rows.slice(offset, offset + limit);
     }
 
     async getBusinessById(id) {
-        try {
-            const rows = await this.request(`businesses?id=eq.${id}&limit=1`);
-            if (rows && rows.length) return rows[0];
-        } catch (e) { /* fall through to local */ }
+        if (LIVE_SUPABASE_ENABLED) {
+            try {
+                const rows = await this.request(`businesses?id=eq.${id}&limit=1`);
+                if (rows && rows.length) return rows[0];
+            } catch (e) { /* fall through to local */ }
+        }
         return this._local().find(b => String(b.id) === String(id)) || null;
     }
 
     async getBusinessBySlug(slug) {
-        try {
-            const rows = await this.request(`businesses?slug=eq.${slug}&limit=1`);
-            if (rows && rows.length) return rows[0];
-        } catch (e) { /* fall through to local */ }
+        if (LIVE_SUPABASE_ENABLED) {
+            try {
+                const rows = await this.request(`businesses?slug=eq.${slug}&limit=1`);
+                if (rows && rows.length) return rows[0];
+            } catch (e) { /* fall through to local */ }
+        }
         return this._local().find(b => b.slug === slug) || null;
     }
 
     async getFeaturedBusinesses(limit = 6) {
-        try {
-            const rows = await this.request(`businesses?featured=eq.true&status=eq.active&limit=${limit}&order=created_at.desc`);
-            if (rows && rows.length) return rows;
-        } catch (e) { /* fall through to local */ }
+        if (LIVE_SUPABASE_ENABLED) {
+            try {
+                const rows = await this.request(`businesses?featured=eq.true&status=eq.active&limit=${limit}&order=created_at.desc`);
+                if (rows && rows.length) return rows;
+            } catch (e) { /* fall through to local */ }
+        }
         return this._local().filter(b => b.featured && b.status === 'active').slice(0, limit);
     }
 
     async getBusinessCategories() {
-        try {
-            const rows = await this.request('categories?order=business_count.desc');
-            if (rows && rows.length) return rows;
-        } catch (e) { /* fall through to local */ }
+        if (LIVE_SUPABASE_ENABLED) {
+            try {
+                const rows = await this.request('categories?order=business_count.desc');
+                if (rows && rows.length) return rows;
+            } catch (e) { /* fall through to local */ }
+        }
         return window.CATEGORIES305 || [];
     }
 
     async searchBusinesses(query, options = {}) {
         const { limit = 20 } = options;
-        try {
-            return await this.request(`businesses?or=(name.ilike.*${query}*,description.ilike.*${query}*,city.ilike.*${query}*,neighborhood.ilike.*${query}*)&status=eq.active&limit=${limit}`);
-        } catch (e) {
-            const q = String(query).toLowerCase();
-            return this._local().filter(b => b.status === 'active' &&
-                [b.name, b.description, b.city].some(f => String(f || '').toLowerCase().includes(q))
-            ).slice(0, limit);
+        if (LIVE_SUPABASE_ENABLED) {
+            try {
+                return await this.request(`businesses?or=(name.ilike.*${query}*,description.ilike.*${query}*,city.ilike.*${query}*,neighborhood.ilike.*${query}*)&status=eq.active&limit=${limit}`);
+            } catch (e) { /* fall through to local */ }
         }
+        const q = String(query).toLowerCase();
+        return this._local().filter(b => b.status === 'active' &&
+            [b.name, b.description, b.city].some(f => String(f || '').toLowerCase().includes(q))
+        ).slice(0, limit);
     }
 
     async _deliverLead(eventType, notifyData, jefaturaPayload) {
