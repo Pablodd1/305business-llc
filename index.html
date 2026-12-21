@@ -173,7 +173,7 @@
     <script src="supabase-client.js?v=4"></script>
     <script src="js/auth.js" type="module"></script>
     <script src="js/nav.js" type="module"></script>
-    <script src="ventures/media.js?v=2"></script>
+    <script src="ventures/media.js?v=3"></script>
     <script src="js/email-notify.js"></script>
     <script src="js/growth-tools.js?v=3" defer></script>
 
@@ -1131,15 +1131,15 @@
                 <p class="text-white/75 mt-3 max-w-3xl mx-auto">Pick a business by your starting budget and target industry. Buy 100% outright in one payment or start from $105/mo on our 18-month lease-to-own plan with maintenance included—no coding required, every stage labeled honestly.</p>
                 <div class="mt-6 grid sm:grid-cols-3 gap-4 max-w-5xl mx-auto">
                     <div class="tech-card p-0 overflow-hidden text-left">
-                        <img src="images/healthcare-ai-ventures.webp" alt="Healthcare AI & Clinical Software Ventures" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
+                        <img src="images/healthcare-ai-ventures.webp?v=2" alt="Miami Beach Healthcare Clinics & Dental Software" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
                         <div class="p-3"><span class="tech-label text-[#00FF88]">HEALTHCARE · DENTAL · BILLING</span></div>
                     </div>
                     <div class="tech-card p-0 overflow-hidden text-left">
-                        <img src="images/hospitality-commerce-ventures.webp" alt="Hospitality Rate Intelligence & Commerce Ventures" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
+                        <img src="images/hospitality-commerce-ventures.webp?v=2" alt="Miami Beach Boutique Hotels & Real Estate Ventures" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
                         <div class="p-3"><span class="tech-label text-[#00D4FF]">HOTELS · REAL ESTATE · COMMERCE</span></div>
                     </div>
                     <div class="tech-card p-0 overflow-hidden text-left">
-                        <img src="images/sports-vision-ventures.webp" alt="Sports Biomechanics & Computer Vision Ventures" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
+                        <img src="images/sports-vision-ventures.webp?v=2" alt="Miami Beach Fitness, Running & Local Auto Ventures" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
                         <div class="p-3"><span class="tech-label text-white/80">SPORTS · AUTO DISPATCH · B2B AI</span></div>
                     </div>
                 </div>
@@ -1439,7 +1439,7 @@
                 <h2 class="text-3xl font-bold text-white mb-4">WEALTH INTELLIGENCE</h2>
                 <p class="text-white/40 max-w-2xl mx-auto">Real market data. Real opportunities. Real wealth.</p>
                 <div class="mt-6 max-w-3xl mx-auto tech-card p-0 overflow-hidden">
-                    <img src="images/valuation-advisory.webp?v=2" alt="Miami Business Valuation and M&A Advisory Desk in Brickell" width="1280" height="720" loading="lazy" class="w-full h-56 sm:h-72 object-cover object-top">
+                    <img src="images/valuation-advisory.webp?v=3" alt="Miami Beach Business Valuation and Local Deal Advisory" width="1280" height="720" loading="lazy" class="w-full h-56 sm:h-72 object-cover object-top">
                 </div>
             </div>
 
@@ -2552,7 +2552,7 @@
                 return '<span class="tech-label border border-white/15 px-2 py-1" style="font-size:9px">' + c.toUpperCase() + '</span>';
             }).join('');
             var media = (window.VENTURE_MEDIA && window.VENTURE_MEDIA[v.slug]) || [];
-            var photo = media[0] ? media[0].src : '/images/ventures-studio.webp';
+            var photo = media[0] ? media[0].src : '/images/ventures-studio.webp?v=2';
             var loadAttr = idx < 6 ? 'loading="eager"' : 'loading="lazy"';
             return '<article class="tech-card flex flex-col overflow-hidden">' +
                 '<a href="/ventures/' + v.slug + '.html" class="block relative overflow-hidden border-b border-white/15 bg-[#0b1e36]" aria-label="' + v.name + '">' +

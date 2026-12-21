@@ -205,7 +205,7 @@
                     </div>
                 </div>
                 <div class="mt-8 border border-white/20 overflow-hidden bg-black/20">
-                    <img src="/images/ventures-studio.webp" alt="305business Venture Studio Software Architecture" width="1280" height="720" class="w-full h-56 sm:h-64 object-cover">
+                    <img src="/images/ventures-studio.webp?v=2" alt="Miami Beach Local Founders & Turnkey Business Studio" width="1280" height="720" class="w-full h-56 sm:h-64 object-cover">
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
                     <div class="inset-view p-5" data-view="VENTURES">
@@ -281,7 +281,7 @@
     </main>
 
     <script src="art.js?v=3"></script>
-    <script src="media.js?v=2"></script>
+    <script src="media.js?v=3"></script>
     <script src="data.js?v=3"></script>
     <script>
     (function(){
@@ -328,7 +328,7 @@
         function card(v){
             const sup = v.support ? `+ ${fmt(v.support)}/mo support` : 'support included';
             const media = (window.VENTURE_MEDIA && window.VENTURE_MEDIA[v.slug]) || [];
-            const photo = media[0] ? media[0].src : '/images/ventures-studio.webp';
+            const photo = media[0] ? media[0].src : '/images/ventures-studio.webp?v=2';
             return `<article class="tech-card flex flex-col overflow-hidden">
                 <a href="/ventures/${v.slug}.html" class="block relative overflow-hidden border-b border-white/15">
                     <img src="${photo}" alt="${v.name}" width="1280" height="720" loading="lazy" class="w-full h-44 object-cover hover:scale-105 transition duration-500" />

@@ -31,7 +31,7 @@
     ],
     "hotel-rate-intelligence": [
         {
-            "src": "/images/ventures/hotel-rate-intelligence-1.webp",
+            "src": "/images/ventures/hotel-rate-intelligence-1.webp?v=2",
             "label": "HOTEL RATE INTELLIGENCE — REAL-WORLD APPLICATION"
         },
         {
@@ -59,7 +59,7 @@
     ],
     "estatematch": [
         {
-            "src": "/images/ventures/estatematch-1.webp",
+            "src": "/images/ventures/estatematch-1.webp?v=2",
             "label": "ESTATEMATCH — REAL-WORLD APPLICATION"
         },
         {
@@ -73,7 +73,7 @@
     ],
     "pocketscribe": [
         {
-            "src": "/images/ventures/pocketscribe-1.webp",
+            "src": "/images/ventures/pocketscribe-1.webp?v=2",
             "label": "POCKETSCRIBE — REAL-WORLD APPLICATION"
         },
         {
@@ -143,7 +143,7 @@
     ],
     "website-factory": [
         {
-            "src": "/images/ventures/website-factory-1.webp",
+            "src": "/images/ventures/website-factory-1.webp?v=2",
             "label": "RAPID WEBSITE FACTORY — REAL-WORLD APPLICATION"
         },
         {
@@ -353,7 +353,7 @@
     ],
     "maca-locator": [
         {
-            "src": "/images/ventures/maca-locator-1.webp",
+            "src": "/images/ventures/maca-locator-1.webp?v=2",
             "label": "MACALOCATOR — REAL-WORLD APPLICATION"
         },
         {

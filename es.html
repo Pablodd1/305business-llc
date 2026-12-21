@@ -140,7 +140,7 @@
     <script src="js/auth.js" type="module"></script>
     <script src="js/nav.js" type="module"></script>
     <script src="ventures/data.js"></script>
-    <script src="ventures/media.js?v=2"></script>
+    <script src="ventures/media.js?v=3"></script>
     <script src="js/email-notify.js"></script>
     <script src="js/growth-tools.js?v=3" defer></script>
 
@@ -1069,15 +1069,15 @@
                 <p class="text-white/75 mt-3 max-w-3xl mx-auto">Filtre según su capital inicial e industria. Adquiera de contado o desde $105/mes en nuestro plan de 18 meses con mantenimiento técnico incluido — sin programar, cada etapa etiquetada con total transparencia.</p>
                 <div class="mt-6 grid sm:grid-cols-3 gap-4 max-w-5xl mx-auto">
                     <div class="tech-card p-0 overflow-hidden text-left">
-                        <img src="images/healthcare-ai-ventures.webp" alt="Empresas de IA en Salud y Software Clínico" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
+                        <img src="images/healthcare-ai-ventures.webp?v=2" alt="Clínicas Médicas y Software Dental en Miami Beach" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
                         <div class="p-3"><span class="tech-label text-[#00FF88]">SALUD · DENTAL · FACTURACIÓN</span></div>
                     </div>
                     <div class="tech-card p-0 overflow-hidden text-left">
-                        <img src="images/hospitality-commerce-ventures.webp" alt="Inteligencia Hotelera y Comercio" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
+                        <img src="images/hospitality-commerce-ventures.webp?v=2" alt="Hoteles Boutique y Bienes Raíces en Miami Beach" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
                         <div class="p-3"><span class="tech-label text-[#00D4FF]">HOTELES · BIENES RAÍCES · COMERCIO</span></div>
                     </div>
                     <div class="tech-card p-0 overflow-hidden text-left">
-                        <img src="images/sports-vision-ventures.webp" alt="Biomecánica Deportiva y Visión IA" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
+                        <img src="images/sports-vision-ventures.webp?v=2" alt="Deporte, Coaching y Servicios Locales en Miami Beach" width="1280" height="720" loading="lazy" class="w-full h-36 object-cover">
                         <div class="p-3"><span class="tech-label text-white/80">DEPORTE · ASISTENCIA VIAL · IA B2B</span></div>
                     </div>
                 </div>
@@ -1119,7 +1119,7 @@
                 var sc = function(s){ var c = STATUS_COLOR[s] || '#fff'; return 'color:' + c + ';border-color:' + c + '55;background:' + c + '12'; };
                 function card(v, idx){
                     var media = (window.VENTURE_MEDIA && window.VENTURE_MEDIA[v.slug]) || [];
-                    var photo = media[0] ? media[0].src : '/images/ventures-studio.webp';
+                    var photo = media[0] ? media[0].src : '/images/ventures-studio.webp?v=2';
                     var loadAttr = idx < 6 ? 'loading="eager"' : 'loading="lazy"';
                     return '<article class="tech-card flex flex-col overflow-hidden">' +
                         '<a href="/ventures/' + v.slug + '.html" class="block relative overflow-hidden border-b border-white/15 bg-[#0b1e36]" aria-label="' + v.name + '">' +
@@ -1439,7 +1439,7 @@
                 <h2 class="text-3xl font-bold text-white mb-4">INTELIGENCIA DE PROSPERIDAD</h2>
                 <p class="text-white/40 max-w-2xl mx-auto">Datos reales de mercado. Oportunidades reales. Prosperidad real.</p>
                 <div class="mt-6 max-w-3xl mx-auto tech-card p-0 overflow-hidden">
-                    <img src="images/valuation-advisory.webp?v=2" alt="Asesoría directa de valoración y compraventa en Brickell Miami" width="1280" height="720" loading="lazy" class="w-full h-56 sm:h-72 object-cover object-top">
+                    <img src="images/valuation-advisory.webp?v=3" alt="Asesoría directa para empresarios locales en Miami Beach" width="1280" height="720" loading="lazy" class="w-full h-56 sm:h-72 object-cover object-top">
                 </div>
             </div>
 
