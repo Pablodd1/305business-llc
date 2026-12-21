@@ -711,25 +711,25 @@ Otherwise, respond naturally to the user. Keep responses concise and helpful. If
     ruleBasedResponse(text) {
       const lower = text.toLowerCase();
       
-      // Pricing intent
-      if (lower.includes('price') || lower.includes('cost') || lower.includes('how much') || lower.includes('fee')) {
+      // Pricing intent (checked before generic question words, using word boundaries)
+      if (/\b(pric(e|ing)|cost|how much|fee|commission|precio|costo|comisi[oó]n)\b/i.test(lower)) {
         setTimeout(() => {
           if (window.agentic && window.agentic.generateBlock) {
             window.agentic.generateBlock('pricing', {
-              title: 'Our Services',
+              title: 'Transparent $0-Commission Pricing',
               tiers: this.config.pricingTiers || [
-                { name: 'Basic', price: 'Contact us', features: ['Core services', 'Email support', 'Standard delivery'], cta: 'Get Started' },
-                { name: 'Professional', price: 'Custom', features: ['Everything in Basic', 'Priority support', 'Advanced analytics', 'Dedicated manager'], cta: 'Request Quote', highlighted: true },
-                { name: 'Enterprise', price: 'Custom', features: ['Full customization', 'SLA guarantee', 'White-label options', 'API access'], cta: 'Contact Sales' }
+                { name: 'Direct Business Listing', price: '$0', features: ['0% seller commission', '0% finder\'s fee', 'Direct buyer contact'], cta: 'List Free', action: "window.location.href='list-business.html'" },
+                { name: 'Business Valuation', price: 'Free Est. / $495', features: ['48-hr Miami comps', 'Revenue & SDE review', 'Detailed valuation report'], cta: 'Request Valuation', highlighted: true, action: "window.location.href='valuation.html'" },
+                { name: 'Turnkey Ventures (27)', price: '$1,500–$18,500', features: ['100% IP transfer or 18-mo lease ($105+/mo)', 'Setup & handover included', 'Zero coding needed'], cta: 'Browse Ventures', action: "window.location.href='/ventures/'" }
               ]
             });
           }
         }, 500);
-        return "I've pulled up our pricing for you above! Each tier is designed to match different needs. Would you like to book a free consultation to discuss which fits best?";
+        return "Direct seller listings charge $0 commission and $0 finder's fees. I've pulled up our options (free direct listing, valuation from $495, or our 27 turnkey ventures from $1,500 or $105/mo). Want to book a free 15-min call?";
       }
       
       // Comparison intent
-      if (lower.includes('compare') || lower.includes('difference') || lower.includes('vs') || lower.includes('versus')) {
+      if (/\b(compare|difference|vs|versus|comparar)\b/i.test(lower)) {
         setTimeout(() => {
           if (window.agentic && window.agentic.generateBlock) {
             window.agentic.generateBlock('comparison', {
@@ -748,36 +748,33 @@ Otherwise, respond naturally to the user. Keep responses concise and helpful. If
             });
           }
         }, 500);
-        return "Here's a quick comparison of what makes us different. As you can see, we focus on combining AI efficiency with personalized human service.";
+        return "Here's a quick comparison of what makes us different: direct principal-to-principal transactions with $0 broker commission and built-in Miami market tools.";
       }
       
+      // Booking/Contact intent
+      if (/\b(book|schedule|appointment|meeting|call|contact|agendar|llamar|contacto)\b/i.test(lower)) {
+        const form = document.getElementById('contact') || document.querySelector('form, [data-track="contact"], [data-track="booking"]');
+        if (form) {
+          setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
+        }
+        return "I'd love to connect! I've scrolled to our contact section—or you can call +1 786-643-2099 directly or book a free 15-minute triage call.";
+      }
+
       // FAQ intent
-      if (lower.includes('how') || lower.includes('what') || lower.includes('why') || lower.includes('help')) {
+      if (/\b(how|what|why|help|c[oó]mo|qu[eé]|ayuda)\b/i.test(lower)) {
         setTimeout(() => {
           if (window.agentic && window.agentic.generateBlock) {
             window.agentic.generateBlock('faq', {
               title: 'Common Questions',
               items: this.config.faqs || [
-                { question: 'How do I get started?', answer: 'Simply reach out through our contact form or chat. We\'ll schedule a free consultation to understand your needs.' },
-                { question: 'How long does it take?', answer: 'Most projects start within 48 hours. Timelines vary based on complexity, but we always keep you updated.' },
-                { question: 'Is there a guarantee?', answer: 'Yes — we stand behind our work. If you\'re not satisfied, we\'ll make it right.' }
+                { question: 'How much commission does 305business charge?', answer: '$0 commission, $0 success fee, and $0 finder\'s fee. Buyers and sellers connect directly.' },
+                { question: 'What are the 27 Turnkey Ventures?', answer: 'Ready-built software & AI businesses ($1,500–$18,500 outright or from $105/mo × 18) we deploy and maintain under your brand.' },
+                { question: 'How do I list or get a valuation?', answer: 'Use List Your Business ($0) or request a Free Preliminary Valuation Estimate with 48-hour Miami comps.' }
               ]
             });
           }
         }, 500);
-        return "I've generated a helpful FAQ section for you right above! Let me know if you have a specific question I can answer.";
-      }
-      
-      // Booking/Contact intent
-      if (lower.includes('book') || lower.includes('schedule') || lower.includes('appointment') || lower.includes('meeting') || lower.includes('call') || lower.includes('contact')) {
-        // Try to find and scroll to a form
-        const form = document.querySelector('form, [data-track="contact"], [data-track="booking"]') || 
-                     document.getElementById('contact') || 
-                     document.getElementById('booking');
-        if (form) {
-          setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
-        }
-        return "I'd love to connect! I've scrolled to our contact form for you. Just fill it out and we'll reach out within 24 hours. Or if you prefer, you can also call us directly.";
+        return "I've added our quick FAQ right on the page above! Let me know if you want to explore buying, selling, or valuing a business.";
       }
       
       // Services intent

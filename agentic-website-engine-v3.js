@@ -589,29 +589,27 @@
     }
 
     applyInitialOptimizations() {
-      // Apply A/B test variants from config
+      // Only apply A/B variants if explicitly targeted with [data-ab="headline"] / [data-ab="cta"]
       if (this.config.abTesting?.enabled) {
         const variants = this.config.abTesting.variants;
-        const pickVariant = (variants) => {
-          if (!variants || variants.length === 0) return null;
+        const pickVariant = (list) => {
+          if (!list || list.length === 0) return null;
           const hash = this.sessionId.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
-          return variants[hash % variants.length];
+          return list[hash % list.length];
         };
 
-        // Apply headline variant
         if (variants.headline && variants.headline.length > 0) {
           const headline = pickVariant(variants.headline);
-          const headlineEl = document.querySelector('h1') || document.querySelector('.hero-title') || document.querySelector('[data-ab="headline"]');
+          const headlineEl = document.querySelector('[data-ab="headline"]');
           if (headlineEl && headline) {
             headlineEl.textContent = headline;
             this.logEvent('ab_test_applied', { variant: 'headline', value: headline, sessionId: this.sessionId });
           }
         }
 
-        // Apply CTA variant
         if (variants.cta && variants.cta.length > 0) {
           const cta = pickVariant(variants.cta);
-          const ctaEl = document.querySelector('[data-ab="cta"]') || document.querySelector('button[type="submit"]');
+          const ctaEl = document.querySelector('[data-ab="cta"]');
           if (ctaEl && cta) {
             ctaEl.textContent = cta;
             this.logEvent('ab_test_applied', { variant: 'cta', value: cta, sessionId: this.sessionId });
@@ -780,11 +778,15 @@
   window.AgenticWebsite = AgenticWebsite;
   window.agentic = {
     generateBlock: (type, data, selector) => {
-      if (window._agenticInstance) return window._agenticInstance.generateBlock(type, data, selector);
+      if (window._agenticInstance && typeof window._agenticInstance.generateBlock === 'function') {
+        return window._agenticInstance.generateBlock(type, data, selector);
+      }
       return null;
     },
     modifyPage: (action, params) => {
-      if (window._agenticInstance) return window._agenticInstance.modifyPage(action, params);
+      if (window._agenticInstance && typeof window._agenticInstance.modifyPage === 'function') {
+        return window._agenticInstance.modifyPage(action, params);
+      }
     },
     getAnalytics: () => {
       return JSON.parse(localStorage.getItem('agentic_events') || '[]');
