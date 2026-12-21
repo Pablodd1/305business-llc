@@ -128,7 +128,7 @@
         .nav-user-dropdown .divider { height: 1px; background: #e2e8f0; margin: 4px 0; }
     </style>
     <script>window.EMAIL_SERVER_URL = 'https://305business-llc.vercel.app';</script>
-    <script src="supabase-client.js?v=3"></script>
+    <script src="supabase-client.js?v=4"></script>
     <script src="js/email-notify.js"></script>
     <script src="js/growth-tools.js?v=3" defer></script>
     <script src="js/auth.js" type="module"></script>
@@ -170,9 +170,9 @@
         });
     </script>
 </head>
-<body class="list-page" data-auth="required">
-    <!-- Auth Loading Overlay -->
-    <div id="authLoadingOverlay" class="auth-loading-overlay">
+<body class="list-page">
+    <!-- Auth Loading Overlay (briefly checks session if any) -->
+    <div id="authLoadingOverlay" class="auth-loading-overlay hidden">
         <div class="inline-block w-12 h-12 border-4 border-gray-200 border-t-blue-900 rounded-full animate-spin"></div>
         <p class="text-gray-500 mt-4">Checking authentication...</p>
     </div>
@@ -243,6 +243,17 @@
             <span>Financials</span>
             <span>Details</span>
             <span>Review</span>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6" id="optionalAuthBanner">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm text-slate-700">
+                <strong class="text-blue-900">$0 Direct Seller Listing:</strong> Submit in 4 quick steps without needing an account—or <a href="login.html?redirect=list-business.html" class="text-blue-700 underline font-semibold">log in</a> to auto-fill your saved seller details.
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <a href="signup.html?redirect=list-business.html" class="px-3 py-1.5 rounded-lg bg-blue-900 text-white font-semibold hover:bg-blue-800 transition">Create Account</a>
+            </div>
         </div>
     </div>
 
@@ -880,28 +891,8 @@
             try {
                 const listingData = collectFormData();
 
-                // Submit to Supabase
+                // Submit listing (routes directly to Vercel /api/notify + seller confirmation)
                 const result = await window.supabase305.submitListing(listingData);
-
-                // Send email notification via email-notify.js
-                if (window.emailNotify && window.emailNotify.sendListingAlert) {
-                    window.emailNotify.sendListingAlert(listingData);
-                }
-
-                // Also try the legacy supabase notification as fallback
-                try {
-                    await window.supabase305.sendNotification('new_listing', {
-                        business_name: listingData.business_name,
-                        seller_name: listingData.seller_name,
-                        seller_email: listingData.seller_email,
-                        seller_phone: listingData.seller_phone || null,
-                        category: listingData.category,
-                        asking_price: listingData.asking_price,
-                        annual_revenue: listingData.annual_revenue,
-                        location: listingData.address,
-                        description: listingData.description
-                    });
-                } catch (e) { /* fail silently */ }
 
                 // Clear draft on successful submission
                 localStorage.removeItem('listingDraft');
@@ -949,47 +940,28 @@
             }
 
             const loadingOverlay = document.getElementById('authLoadingOverlay');
-            const loginOverlay = document.getElementById('authLoginOverlay');
+            const authBanner = document.getElementById('optionalAuthBanner');
+            if (loadingOverlay) loadingOverlay.classList.add('hidden');
 
-            if (!authReady) {
-                // Auth module failed to load - graceful degradation
-                console.warn('Auth module not available - showing form anyway');
-                loadingOverlay.classList.add('hidden');
-                // Show the form but without pre-fill
-                restoreDraft();
-                return;
-            }
-
-            if (!window.auth.isAuthenticated()) {
-                // Not authenticated - show login overlay
-                loadingOverlay.classList.add('hidden');
-                loginOverlay.classList.add('active');
-                // Hide form content
-                document.getElementById('pageHeader').style.display = 'none';
-                document.getElementById('stepIndicator').style.display = 'none';
-                document.getElementById('listingFormContainer').style.display = 'none';
-                return;
-            }
-
-            // Authenticated - proceed
-            loadingOverlay.classList.add('hidden');
-
-            // Try to fetch profile and pre-fill seller info
-            try {
-                userProfile = await window.auth.getProfile();
-                if (userProfile) {
-                    if (userProfile.full_name) {
-                        document.getElementById('seller_name').value = userProfile.full_name;
+            if (authReady && window.auth.isAuthenticated()) {
+                if (authBanner) authBanner.classList.add('hidden');
+                // Try to fetch profile and pre-fill seller info
+                try {
+                    userProfile = await window.auth.getProfile();
+                    if (userProfile) {
+                        if (userProfile.full_name || userProfile.name) {
+                            document.getElementById('seller_name').value = userProfile.full_name || userProfile.name;
+                        }
+                        if (window.auth.getEmail()) {
+                            document.getElementById('seller_email').value = window.auth.getEmail();
+                        }
+                        if (userProfile.phone) {
+                            document.getElementById('seller_phone').value = userProfile.phone;
+                        }
                     }
-                    if (window.auth.getEmail()) {
-                        document.getElementById('seller_email').value = window.auth.getEmail();
-                    }
-                    if (userProfile.phone) {
-                        document.getElementById('seller_phone').value = userProfile.phone;
-                    }
+                } catch (e) {
+                    console.warn('Could not fetch profile:', e);
                 }
-            } catch (e) {
-                console.warn('Could not fetch profile:', e);
             }
 
             // Restore any saved draft (draft overrides profile pre-fill if user has edited)

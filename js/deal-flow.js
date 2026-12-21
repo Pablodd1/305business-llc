@@ -1,14 +1,78 @@
-/* 305business Deal Flow — workflow backend client (La Jefatura engine)
-   Stages: inquiry → nda_signed → loi_sent → loi_accepted → due_diligence → escrow → closed
-   Fallback endpoints: public tunnel first, then direct. */
+/* 305business Deal Flow — workflow backend client (Vercel /api/notify + localStorage + localhost fallback)
+   Stages: inquiry → nda_signed → loi_sent → loi_accepted → due_diligence → escrow → closed */
 (function () {
-  const ENDPOINTS = [
-    'https://latitude-here-windsor-radical.trycloudflare.com',
-    'http://localhost:8090'
-  ];
+  const NOTIFY_URL = 'https://305business-llc.vercel.app/api/notify';
+  const LOCAL_ENDPOINTS = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? ['http://localhost:8090']
+    : [];
+  const STORAGE_KEY = 'df_deals_305';
+
+  function loadLocalDeals() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveLocalDeal(patch) {
+    try {
+      const deals = loadLocalDeals();
+      const now = Math.floor(Date.now() / 1000);
+      const id = String(patch.id || patch.deal_id || ('DF-' + Date.now().toString(36).toUpperCase()));
+      const idx = deals.findIndex(d => String(d.id) === id);
+      if (idx >= 0) {
+        deals[idx] = { ...deals[idx], ...patch, id, updated: now };
+      } else {
+        deals.unshift({ ...patch, id, created: now, updated: now });
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(deals.slice(0, 50)));
+      return id;
+    } catch (_) {
+      return String(patch.deal_id || ('DF-' + Date.now().toString(36).toUpperCase()));
+    }
+  }
+
+  function mapToNotifyPayload(path, data) {
+    if (path === '/api/b305/deal') {
+      return {
+        event_type: 'new_inquiry',
+        business_name: data.listing_title || data.listing_id || 'Listing Inquiry',
+        buyer_name: data.buyer_name || 'Buyer',
+        buyer_email: data.buyer_email || '',
+        buyer_phone: data.buyer_phone || '',
+        message: data.message || '',
+      };
+    }
+    if (path === '/api/b305/nda') {
+      return {
+        event_type: 'nda_signed',
+        full_name: data.name || data.full_name || 'Buyer',
+        company: data.company || '',
+        email: data.email || '',
+        phone: data.phone || '',
+        listing: data.listing_title || data.listing_id || 'Confidential Listing',
+        signature: data.signature || data.name || '',
+        cert_id: data.cert_id || data.deal_id || '',
+      };
+    }
+    if (path === '/api/b305/loi') {
+      return {
+        event_type: 'loi_sent',
+        listing_id: data.listing_id || '',
+        listing_title: data.listing_title || ('Deal #' + (data.deal_id || '')),
+        buyer_name: data.buyer_name || 'Buyer',
+        buyer_email: data.buyer_email || '',
+        amount: data.amount,
+        terms: data.terms || '',
+      };
+    }
+    return null;
+  }
+
   async function post(path, data) {
-    let lastErr;
-    for (const base of ENDPOINTS) {
+    for (const base of LOCAL_ENDPOINTS) {
       try {
         const r = await fetch(base + path, {
           method: 'POST',
@@ -16,17 +80,41 @@
           body: JSON.stringify(data)
         });
         if (r.ok) return await r.json();
-        lastErr = new Error('HTTP ' + r.status);
-      } catch (e) { lastErr = e; }
+      } catch (_) {}
     }
-    throw lastErr || new Error('deal engine unreachable');
+
+    const notifyPayload = mapToNotifyPayload(path, data);
+    const dealId = saveLocalDeal({
+      ...(data || {}),
+      deal_id: data?.deal_id,
+      stage: path === '/api/b305/nda' ? 'nda_signed'
+        : path === '/api/b305/loi' ? 'loi_sent'
+        : path === '/api/b305/advance' ? (data?.stage || 'inquiry')
+        : 'inquiry',
+      ...(path === '/api/b305/nda' ? { nda_name: data?.name, nda_ts: Math.floor(Date.now() / 1000) } : {}),
+      ...(path === '/api/b305/loi' ? { loi_amount: data?.amount } : {}),
+    });
+
+    if (notifyPayload) {
+      const r = await fetch(NOTIFY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(notifyPayload)
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+    }
+    return { ok: true, deal_id: dealId };
   }
+
   async function get(path) {
-    for (const base of ENDPOINTS) {
+    for (const base of LOCAL_ENDPOINTS) {
       try {
         const r = await fetch(base + path);
         if (r.ok) return await r.json();
-      } catch (e) { /* try next */ }
+      } catch (_) {}
+    }
+    if (path === '/api/b305/deals') {
+      return { deals: loadLocalDeals(), local: true };
     }
     return null;
   }
@@ -105,7 +193,7 @@ Al firmar digitalmente, el comprador acuerda: (1) mantener confidencial toda inf
       const btn = document.getElementById('dfNdaBtn');
       btn.disabled = true; btn.textContent = 'Firmando…';
       try {
-        const r = await post('/api/b305/nda', { deal_id: deal.deal_id, name, listing_id: deal.listing_id });
+        const r = await post('/api/b305/nda', { deal_id: deal.deal_id, name, email: deal.buyer_email || '', listing_id: deal.listing_id, listing_title: deal.listing_title });
         if (r.ok) showLOI(deal, name);
         else throw new Error('NDA failed');
       } catch (e) {
@@ -137,7 +225,7 @@ Al firmar digitalmente, el comprador acuerda: (1) mantener confidencial toda inf
       const btn = document.getElementById('dfLoiBtn');
       btn.disabled = true; btn.textContent = 'Enviando…';
       try {
-        const r = await post('/api/b305/loi', { deal_id: deal.deal_id, amount: amt, terms: document.getElementById('dfLoiTerms').value });
+        const r = await post('/api/b305/loi', { deal_id: deal.deal_id, listing_id: deal.listing_id, listing_title: deal.listing_title, buyer_name: buyerName, buyer_email: deal.buyer_email || '', amount: amt, terms: document.getElementById('dfLoiTerms').value });
         if (r.ok) {
           document.getElementById('dfLoiOk').style.display = 'block';
           document.getElementById('dfLoiErr').style.display = 'none';
@@ -154,8 +242,8 @@ Al firmar digitalmente, el comprador acuerda: (1) mantener confidencial toda inf
   window.DealFlow = {
     STAGES, STAGE_LABEL, close,
     submitInquiry(data) { return post('/api/b305/deal', data); },
-    signNDA(dealId, name) { return post('/api/b305/nda', { deal_id: dealId, name }); },
-    sendLOI(dealId, amount, terms) { return post('/api/b305/loi', { deal_id: dealId, amount, terms }); },
+    signNDA(dealId, name, extra) { return post('/api/b305/nda', { deal_id: dealId, name, ...(extra || {}) }); },
+    sendLOI(dealId, amount, terms, extra) { return post('/api/b305/loi', { deal_id: dealId, amount, terms, ...(extra || {}) }); },
     advance(dealId, stage) { return post('/api/b305/advance', { deal_id: dealId, stage }); },
     list() { return get('/api/b305/deals'); },
     showNDAGate

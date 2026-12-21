@@ -236,7 +236,7 @@
                 </div>
             </div>
 
-            <!-- Step 3: Check Email -->
+            <!-- Step 3: Verify Email / Enter 6-Digit Code -->
             <div id="step3" class="hidden fade-in">
                 <div class="text-center mb-8">
                     <div class="w-20 h-20 rounded-full bg-[#23d9b0]/10 flex items-center justify-center mx-auto mb-4">
@@ -244,31 +244,36 @@
                     </div>
                     <h1 class="text-2xl font-bold mb-2">Almost There!</h1>
                     <p class="text-white/60">
-                        We sent a magic link to<br>
+                        We sent a 6-digit code &amp; verification link to<br>
                         <strong id="sentEmail" class="text-white"></strong>
                     </p>
                 </div>
 
                 <div class="floating-card rounded-2xl p-8">
-                    <div class="space-y-4">
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
-                            <i class="fas fa-inbox text-[#23d9b0]"></i>
-                            <span class="text-sm">Check your email inbox</span>
+                    <form id="signupOtpForm" onsubmit="handleSignupOTP(event)" class="mb-5">
+                        <div class="mb-4">
+                            <label class="block text-sm font-mono text-white/60 mb-2 uppercase tracking-wider">Enter 6-Digit Code</label>
+                            <input
+                                type="text"
+                                id="signupOtpCode"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                                class="tech-input text-center text-2xl font-mono tracking-[0.5em]"
+                                placeholder="123456"
+                                maxlength="6"
+                                required
+                            >
+                            <div id="signup-otp-error" class="error-msg hidden"></div>
                         </div>
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
-                            <i class="fas fa-mouse-pointer text-[#23d9b0]"></i>
-                            <span class="text-sm">Click the magic link to verify</span>
-                        </div>
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
-                            <i class="fas fa-rocket text-[#23d9b0]"></i>
-                            <span class="text-sm">Start using 305business</span>
-                        </div>
-                    </div>
+                        <button type="submit" id="signupOtpBtn" class="tech-btn">
+                            <span id="signupOtpBtnText">Verify &amp; Activate Account →</span>
+                            <span id="signupOtpBtnLoading" class="hidden"><i class="fas fa-spinner fa-spin"></i> Verifying...</span>
+                        </button>
+                    </form>
 
-                    <div class="mt-6 pt-6 border-t border-white/10">
-                        <p class="text-center text-sm text-white/50 mb-4">
-                            Didn't receive it? Check spam or try again.
-                        </p>
+                    <p class="text-center text-xs text-white/50 mb-4">Or click the instant verification button inside your email.</p>
+
+                    <div class="mt-4 pt-4 border-t border-white/10">
                         <button onclick="resetForm()" class="w-full py-3 rounded-lg border border-white/20 text-white hover:bg-white/5 transition text-sm">
                             Try Different Email
                         </button>
@@ -289,13 +294,16 @@
         import { AuthManager } from './js/auth.js';
         
         const auth = new AuthManager();
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectTarget = urlParams.get('redirect') || '/dashboard.html';
         let selectedRole = 'seller';
         let formData = {};
+        let signupEmail = '';
 
         // Check if already logged in
         await auth.init();
         if (auth.isAuthenticated()) {
-            window.location.href = '/dashboard.html';
+            window.location.href = redirectTarget;
         }
 
         // Role selection
@@ -377,13 +385,15 @@
                 // Store in localStorage for after verification
                 localStorage.setItem('pendingProfile', JSON.stringify(formData));
 
-                // Send magic link
-                await auth.sendMagicLink(email);
+                // Send verification code & link
+                await auth.sendMagicLink(email, { name: fullName, role: selectedRole, redirect: redirectTarget });
+                signupEmail = email;
 
                 // Show step 3
                 document.getElementById('step2').classList.add('hidden');
                 document.getElementById('step3').classList.remove('hidden');
                 document.getElementById('sentEmail').textContent = email;
+                document.getElementById('signupOtpCode')?.focus();
 
                 // Update progress
                 document.getElementById('step2-dot').className = 'step-dot completed';
@@ -392,6 +402,32 @@
 
             } catch (err) {
                 errorEl.textContent = err.message || 'Failed to create account. Please try again.';
+                errorEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btnText.classList.remove('hidden');
+                btnLoading.classList.add('hidden');
+            }
+        };
+
+        window.handleSignupOTP = async (e) => {
+            e.preventDefault();
+            const code = document.getElementById('signupOtpCode').value.trim();
+            const btn = document.getElementById('signupOtpBtn');
+            const btnText = document.getElementById('signupOtpBtnText');
+            const btnLoading = document.getElementById('signupOtpBtnLoading');
+            const errorEl = document.getElementById('signup-otp-error');
+
+            errorEl.classList.add('hidden');
+            btn.disabled = true;
+            btnText.classList.add('hidden');
+            btnLoading.classList.remove('hidden');
+
+            try {
+                await auth.verifyOTP(signupEmail, code);
+                window.location.href = redirectTarget;
+            } catch (err) {
+                errorEl.textContent = err.message || 'Invalid code. Please check your email and try again.';
                 errorEl.classList.remove('hidden');
                 btn.disabled = false;
                 btnText.classList.remove('hidden');

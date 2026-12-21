@@ -206,6 +206,9 @@ class SupabaseClient {
             business_name: d.name || d.business_name || 'New Business Listing',
             seller_name: d.seller_name || d.name || 'Seller',
             seller_email: d.seller_email || d.email || '',
+            seller_phone: d.seller_phone || d.phone || '',
+            asking_price: d.asking_price || null,
+            annual_revenue: d.annual_revenue || null,
             category: d.category || 'Business'
         }, {
             name: d.seller_name || d.name || 'Seller',

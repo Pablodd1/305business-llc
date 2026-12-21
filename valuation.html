@@ -112,7 +112,7 @@
         }
     </style>
     <script>window.EMAIL_SERVER_URL = 'https://305business-llc.vercel.app';</script>
-    <script src="supabase-client.js?v=3"></script>
+    <script src="supabase-client.js?v=4"></script>
 </head>
 <body class="blueprint-bg">
     <!-- Navigation -->
@@ -374,16 +374,9 @@
                             contact_name: document.getElementById('valContactName').value,
                             contact_email: document.getElementById('valContactEmail').value,
                             contact_phone: document.getElementById('valPhone').value || null,
+                            tier_requested: document.getElementById('valTier').value,
                             notes: `Tier: ${document.getElementById('valTier').value}\n\n${document.getElementById('valNotes').value || 'No additional notes'}`
                         });
-
-                        // Send email notification
-                        window.supabase305.sendNotification('new_valuation', {
-                            business_name: document.getElementById('valBusinessName').value,
-                            contact_name: document.getElementById('valContactName').value,
-                            contact_email: document.getElementById('valContactEmail').value,
-                            tier_requested: document.getElementById('valTier').value
-                        }).catch(() => {}); // Fail silently
 
                         document.getElementById('valRef').textContent = result[0].id.substring(0, 8).toUpperCase();
                         if (typeof window.gtag === 'function') {

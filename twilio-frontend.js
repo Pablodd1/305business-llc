@@ -3,7 +3,7 @@
  * This module adds "Call me" and "Text me" buttons to existing chatbot widgets
  */
 
-const TWILIO_API_BASE = 'https://twilio-api.yourdomain.com'; // Update with actual deployment URL
+let TWILIO_API_BASE = (typeof window !== 'undefined' && window.TWILIO_API_BASE) || '';
 
 /**
  * Initialize Twilio buttons in a chatbot

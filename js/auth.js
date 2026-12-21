@@ -1,21 +1,9 @@
 /**
- * 305business.llc — Authentication Module (v2)
- * Code-over-email auth backed by La Jefatura (Mission Control).
- * Supabase GoTrue email validation is broken project-wide on the shared
- * CEDEXX project, so auth lives in Mission Control's own store:
- *   POST /api/305/auth/code    → 6-digit code emailed via Brevo (10 min TTL)
- *   POST /api/305/auth/verify  → session token (30-day TTL)
- *   GET  /api/305/auth/me      → current user
- *   POST /api/305/auth/profile → update name/phone/role
- *   POST /api/305/auth/logout  → revoke session
- *
- * Public API is unchanged from the Supabase version — pages don't care.
+ * 305business.llc — Authentication Module (v3 — Stateless Vercel /api/auth)
+ * Passwordless 6-digit email code + 1-click verification link backed by Resend.
  */
 
-const AUTH_ENDPOINTS = [
-    'https://latitude-here-windsor-radical.trycloudflare.com',
-    'http://localhost:8090'
-];
+const AUTH_API_URL = (typeof window !== 'undefined' && window.AUTH_API_URL) || 'https://305business-llc.vercel.app/api/auth';
 
 class AuthManager {
   constructor() {
@@ -24,20 +12,18 @@ class AuthManager {
     this._initialized = false;
   }
 
-  async _api(path, options = {}) {
-    let lastErr = null;
-    for (const base of AUTH_ENDPOINTS) {
-      try {
-        const r = await fetch(`${base}${path}`, {
-          ...options,
-          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
-        });
-        const data = await r.json().catch(() => ({}));
-        if (r.ok) return data;
-        lastErr = new Error(data.error || `HTTP ${r.status}`);
-      } catch (e) { lastErr = e; }
+  async _api(queryOrBody, method = 'POST') {
+    const url = method === 'GET' ? `${AUTH_API_URL}${queryOrBody}` : AUTH_API_URL;
+    const r = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      ...(method === 'POST' ? { body: JSON.stringify(queryOrBody) } : {})
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      throw new Error(data.error || `HTTP ${r.status}`);
     }
-    throw lastErr || new Error('Auth service unreachable');
+    return data;
   }
 
   // ── Initialize ──
@@ -46,8 +32,12 @@ class AuthManager {
     if (saved) {
       try {
         this.session = JSON.parse(saved);
-        const me = await this._api(`/api/305/auth/me?token=${encodeURIComponent(this.session.token)}`);
-        this.user = me;
+        if (this.session && this.session.token) {
+          const me = await this._api(`?action=me&token=${encodeURIComponent(this.session.token)}`, 'GET');
+          this.user = me;
+        } else {
+          this.clearSession();
+        }
       } catch (e) {
         this.clearSession();
       }
@@ -57,21 +47,45 @@ class AuthManager {
     return this.user;
   }
 
-  // ── Send login code (was: magic link) ──
+  // ── Send 6-digit code + 1-click verification link ──
   async sendMagicLink(email, meta = {}) {
-    const data = await this._api('/api/305/auth/code', {
-      method: 'POST',
-      body: JSON.stringify({ email, name: meta.name || undefined })
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const data = await this._api({
+      action: 'send_code',
+      email: normalizedEmail,
+      name: meta.name || undefined,
+      role: meta.role || undefined,
+      redirect: meta.redirect || undefined
     });
-    return { success: true, message: 'Código enviado — revisa tu correo.' };
+    if (data.challenge) {
+      try {
+        sessionStorage.setItem(`auth_challenge_${normalizedEmail}`, data.challenge);
+      } catch (_) {}
+    }
+    return {
+      success: true,
+      challenge: data.challenge,
+      message: 'Verification code and sign-in link sent — check your email.'
+    };
   }
 
-  // ── Verify 6-digit code ──
-  async verifyOTP(email, code) {
-    const data = await this._api('/api/305/auth/verify', {
-      method: 'POST',
-      body: JSON.stringify({ email, code })
+  // ── Verify 6-digit code (with signed challenge token) ──
+  async verifyOTP(email, code, challengeOverride) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    let challenge = challengeOverride || '';
+    if (!challenge) {
+      try {
+        challenge = sessionStorage.getItem(`auth_challenge_${normalizedEmail}`) || '';
+      } catch (_) {}
+    }
+    const data = await this._api({
+      action: 'verify',
+      email: normalizedEmail,
+      code: String(code || '').trim(),
+      challenge
     });
+    try { sessionStorage.removeItem(`auth_challenge_${normalizedEmail}`); } catch (_) {}
+
     this.session = { token: data.token, user: data.user };
     this.user = data.user;
     localStorage.setItem('sb-session', JSON.stringify(this.session));
@@ -90,17 +104,18 @@ class AuthManager {
 
   // ── Set Session (compat) ──
   setSession(sessionData) {
-    this.session = { token: sessionData.token, user: sessionData.user };
+    this.session = { token: sessionData.token || sessionData.access_token, user: sessionData.user };
     this.user = sessionData.user;
     localStorage.setItem('sb-session', JSON.stringify(this.session));
   }
 
   // ── Refresh user ──
   async refreshUser() {
-    if (!this.session) return null;
+    if (!this.session || !this.session.token) return null;
     try {
-      this.user = await this._api(`/api/305/auth/me?token=${encodeURIComponent(this.session.token)}`);
+      this.user = await this._api(`?action=me&token=${encodeURIComponent(this.session.token)}`, 'GET');
       this.session.user = this.user;
+      localStorage.setItem('sb-session', JSON.stringify(this.session));
       return this.user;
     } catch (e) {
       this.clearSession();
@@ -108,20 +123,22 @@ class AuthManager {
     }
   }
 
-  // ── Profile (server-side user record) ──
-  async ensureProfile() { /* user shell is created server-side on code request */ }
+  // ── Profile (signed user claims) ──
+  async ensureProfile() { /* handled statelessly in signed session token */ }
 
   async getProfile() {
     return this.user;
   }
 
   async updateProfile(updates = {}) {
-    if (!this.session) throw new Error('Not authenticated');
-    this.user = await this._api('/api/305/auth/profile', {
-      method: 'POST',
-      body: JSON.stringify({ token: this.session.token, ...updates })
+    if (!this.session || !this.session.token) throw new Error('Not authenticated');
+    const data = await this._api({
+      action: 'profile',
+      token: this.session.token,
+      ...updates
     });
-    this.session.user = this.user;
+    this.user = data.user;
+    this.session = { token: data.token || this.session.token, user: data.user };
     localStorage.setItem('sb-session', JSON.stringify(this.session));
     return true;
   }
@@ -137,9 +154,6 @@ class AuthManager {
 
   // ── Logout ──
   async logout() {
-    if (this.session) {
-      try { await this._api('/api/305/auth/logout', { method: 'POST', body: JSON.stringify({ token: this.session.token }) }); } catch (e) {}
-    }
     this.clearSession();
     window.location.href = '/';
   }

@@ -1,7 +1,8 @@
 // 305business.llc — Dashboard & Admin Shared Module
 // Seller dashboard + Admin review queue functionality
 
-const SUPABASE_URL = 'https://fjeubuopladzxxswomko.supabase.co';
+const SUPABASE_URL = (typeof window !== 'undefined' && window.SUPABASE_URL_OVERRIDE) || 'https://fjeubuopladzxxswomko.supabase.co';
+const LIVE_SUPABASE_ENABLED = Boolean(typeof window !== 'undefined' && window.SUPABASE_URL_OVERRIDE);
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZqZXVidW9wbGFkenh4c3dvbWtvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5MTM2NDAsImV4cCI6MjEwMjQ4OTY0MH0.QVp74zTbgUj4Me6T059TnxOKT0w7gCwp5D7gX_7li44';
 
 class DashboardApp {
@@ -33,6 +34,9 @@ class DashboardApp {
     }
 
     async request(endpoint, options = {}) {
+        if (!LIVE_SUPABASE_ENABLED) {
+            throw new Error('Live Supabase disabled; using local snapshot');
+        }
         const url = `${this.baseUrl}/rest/v1/${endpoint}`;
         const response = await fetch(url, {
             ...options,

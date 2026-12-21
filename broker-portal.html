@@ -251,7 +251,7 @@
                     </button>
                     <p id="waitlistStatus" class="hidden text-sm font-mono mt-3"></p>
                 </form>
-                <script src="supabase-client.js"></script>
+                <script src="supabase-client.js?v=4"></script>
                 <script>
                     document.getElementById('waitlistForm').addEventListener('submit', async function (e) {
                         e.preventDefault();
@@ -270,6 +270,7 @@
                             if (window.supabase305 && typeof window.supabase305.submitContactMessage === 'function') {
                                 await window.supabase305.submitContactMessage({
                                     name: name,
+                                    email: email,
                                     phone: phone || null,
                                     subject: 'Broker Portal Waitlist — License #' + license,
                                     message: 'Broker: ' + name + '\nLicense #: ' + license + '\nEmail: ' + email + '\nPhone: ' + (phone || 'Not provided')

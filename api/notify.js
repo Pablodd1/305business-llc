@@ -299,7 +299,7 @@ async function notifyVentureMatch(data) {
             `<li><strong><a href="https://305business.llc/ventures/${esc(m.slug)}.html" style="color:#1a4a7a;">${esc(m.name)}</a></strong> — ${fmtUsd(m.price)} ${isEs ? 'o' : 'or'} ${fmtUsd(m.monthly)}/mo × 18 (${esc(m.status || 'READY')})<br><span style="color:#64748b;font-size:13px;">${esc(m.tagline || '')}</span></li>`
         )
         .join('')}</ul>`
-    : '<p>26 Turnkey Software & AI Businesses ($1,500–$18,500 or $105–$1,290/mo)</p>';
+    : '<p>27 Turnkey Software & AI Businesses ($1,500–$18,500 or $105–$1,290/mo)</p>';
 
   const adminSubject = `🚀 Turnkey Venture Match Lead: ${investorName} (${budgetLabel})`;
   const adminHtml = `<html>
@@ -339,7 +339,7 @@ async function notifyVentureMatch(data) {
 <body style="font-family: Inter, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
   <div style="background: #0a1628; padding: 20px; border-radius: 8px 8px 0 0;">
     <h2 style="color: white; margin: 0;">305business.llc</h2>
-    <p style="color: #23d9b0; margin: 5px 0 0 0;">${isEs ? '26 Negocios Llave en Mano · 0% Comisión' : '26 Turnkey Businesses · $0 Broker Commission'}</p>
+    <p style="color: #23d9b0; margin: 5px 0 0 0;">${isEs ? '27 Negocios Llave en Mano · 0% Comisión' : '27 Turnkey Businesses · $0 Broker Commission'}</p>
   </div>
   <div style="background: white; padding: 30px; border: 1px solid #e2e8f0; border-radius: 0 0 8px 8px;">
     <h3 style="color: #1a4a7a;">${isEs ? '🎯 Sus Negocios Recomendados' : '🎯 Your Matched Turnkey Businesses'}</h3>
@@ -410,6 +410,105 @@ async function notifyNewContact(data) {
   return { emailRes, tgRes };
 }
 
+async function notifyNdaSigned(data) {
+  const fullName = data.full_name || data.name || 'Buyer';
+  const company = data.company || '';
+  const email = data.email || '';
+  const phone = data.phone || '';
+  const listing = data.listing || data.listing_title || 'Confidential Business / Venture';
+  const signature = data.signature || fullName;
+  const certId = data.cert_id || data.certId || ('NDA-305-' + Date.now().toString(36).toUpperCase());
+
+  const adminSubject = `✍️ Mutual NDA Signed (${certId}): ${fullName} — ${listing}`;
+  const adminHtml = `<html>
+<body style="font-family: Inter, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <div style="background: #0a1628; padding: 20px; border-radius: 8px 8px 0 0;">
+    <h2 style="color: white; margin: 0;">305business.llc · Digital NDA</h2>
+    <p style="color: #23d9b0; margin: 5px 0 0 0;">Certificate: ${esc(certId)}</p>
+  </div>
+  <div style="background: white; padding: 30px; border: 1px solid #e2e8f0; border-radius: 0 0 8px 8px;">
+    <h3 style="color: #1a4a7a;">✍️ Mutual NDA Executed Online</h3>
+    <p><strong>Signer:</strong> ${esc(fullName)}${company ? ' (' + esc(company) + ')' : ''}</p>
+    <p><strong>Email:</strong> ${esc(email || 'N/A')}</p>
+    ${phone ? `<p><strong>Phone:</strong> ${esc(phone)}</p>` : ''}
+    <p><strong>Target Asset:</strong> ${esc(listing)}</p>
+    <p><strong>Electronic Signature:</strong> <code>${esc(signature)}</code></p>
+    <p><strong>Certificate ID:</strong> <code>${esc(certId)}</code></p>
+  </div>
+</body>
+</html>`;
+
+  const tasks = [
+    sendResendEmail(ADMIN_EMAIL, adminSubject, adminHtml, undefined, email || undefined),
+    sendTelegramAlert('Mutual NDA Executed', [
+      `✍️ Signer: ${fullName}${company ? ' · ' + company : ''}`,
+      `✉️ Email: ${email || 'N/A'}`,
+      phone ? `📱 Phone: ${phone}` : '',
+      `🏢 Asset: ${listing}`,
+      `🆔 Cert: ${certId}`,
+    ]),
+  ];
+
+  if (email) {
+    const receiptHtml = `<html>
+<body style="font-family: Inter, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <div style="background: #0a1628; padding: 20px; border-radius: 8px 8px 0 0;">
+    <h2 style="color: white; margin: 0;">305business.llc</h2>
+    <p style="color: #23d9b0; margin: 5px 0 0 0;">Executed Mutual NDA Receipt · ${esc(certId)}</p>
+  </div>
+  <div style="background: white; padding: 30px; border: 1px solid #e2e8f0; border-radius: 0 0 8px 8px;">
+    <h3 style="color: #1a4a7a;">✅ Mutual NDA Confirmation</h3>
+    <p>Hi ${esc(fullName)},</p>
+    <p>Your electronic Mutual NDA for <strong>${esc(listing)}</strong> has been recorded under Certificate ID <strong>${esc(certId)}</strong>.</p>
+    <p>Our team will coordinate confidential financial &amp; walkthrough access cleanly—with $0 buyer or broker commissions.</p>
+    <p style="margin-top: 20px;">
+      <a href="https://www.aidynamic.pro/booking?service=free_ai_consultation" style="background: #1a4a7a; color: white; padding: 12px 20px; text-decoration: none; border-radius: 6px; display: inline-block;">Book 15-Min Walkthrough →</a>
+    </p>
+    ${reviewFooterHtml(data.lang)}
+  </div>
+</body>
+</html>`;
+    tasks.push(sendResendEmail(email, `✅ Signed Mutual NDA Receipt (${certId}) — 305business.llc`, receiptHtml));
+  }
+
+  const [emailRes, tgRes] = await Promise.all(tasks);
+  return { emailRes, tgRes };
+}
+
+async function notifyLoiSent(data) {
+  const listing = data.listing_title || data.business_name || data.listing_id || 'Business Acquisition';
+  const buyerName = data.buyer_name || data.name || 'Buyer';
+  const buyerEmail = data.buyer_email || data.email || '';
+  const amount = fmtUsd(data.amount);
+  const terms = data.terms || 'Standard terms';
+
+  const html = `<html>
+<body style="font-family: Inter, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <div style="background: #0a1628; padding: 20px; border-radius: 8px 8px 0 0;">
+    <h2 style="color: white; margin: 0;">305business.llc · Letter of Intent</h2>
+  </div>
+  <div style="background: white; padding: 30px; border: 1px solid #e2e8f0; border-radius: 0 0 8px 8px;">
+    <h3 style="color: #1a4a7a;">📄 New Letter of Intent (LOI)</h3>
+    <p><strong>Asset:</strong> ${esc(listing)}</p>
+    <p><strong>Offer Amount:</strong> ${esc(amount)}</p>
+    <p><strong>Buyer:</strong> ${esc(buyerName)} (${esc(buyerEmail || 'N/A')})</p>
+    <p><strong>Terms:</strong> ${esc(terms)}</p>
+  </div>
+</body>
+</html>`;
+
+  const [emailRes, tgRes] = await Promise.all([
+    sendResendEmail(ADMIN_EMAIL, `📄 LOI Submitted (${amount}): ${listing}`, html, undefined, buyerEmail || undefined),
+    sendTelegramAlert('New Letter of Intent (LOI)', [
+      `🏢 Asset: ${listing}`,
+      `💰 Offer: ${amount}`,
+      `👤 Buyer: ${buyerName}`,
+      `📋 Terms: ${String(terms).slice(0, 260)}`,
+    ]),
+  ]);
+  return { emailRes, tgRes };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -439,6 +538,8 @@ module.exports = async (req, res) => {
     new_valuation: notifyNewValuation,
     venture_match: notifyVentureMatch,
     new_contact: notifyNewContact,
+    nda_signed: notifyNdaSigned,
+    loi_sent: notifyLoiSent,
   };
 
   const handler = handlers[event_type];

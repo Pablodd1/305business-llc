@@ -170,7 +170,7 @@
     <script>window.EMAIL_SERVER_URL = 'https://305business-llc.vercel.app';</script>
     <script src="/ventures/data.js"></script>
     <script src="/ventures/art.js?v=2"></script>
-    <script src="supabase-client.js?v=3"></script>
+    <script src="supabase-client.js?v=4"></script>
     <script src="js/auth.js" type="module"></script>
     <script src="js/nav.js" type="module"></script>
     <script src="ventures/media.js?v=2"></script>
@@ -1696,16 +1696,6 @@
                             message: `Revenue: ${document.getElementById('contactRevenue').value || 'Not specified'}\n\n${document.getElementById('contactMessage').value || 'No message provided'}`
                         });
 
-                        // Send email notification
-                        window.supabase305.sendNotification('new_contact', {
-                            name: document.getElementById('contactName').value,
-                            email: document.getElementById('contactEmail').value,
-                            phone: document.getElementById('contactPhone').value || null,
-                            subject: document.getElementById('contactCategory').value || 'General Inquiry',
-                            revenue_range: document.getElementById('contactRevenue').value || null,
-                            message: document.getElementById('contactMessage').value || 'No message provided'
-                        }).catch(() => {}); // Fail silently — not critical
-
                         if (typeof gtag === 'function') {
                             gtag('event', 'generate_lead', { event_category: 'lead_submission', form_location: '305business_contact' });
                         }
@@ -2352,14 +2342,19 @@
             if (listing) {
                 listing.views = (listing.views || 0) + 1;
             }
-            // Try to send to backend
-            try {
-                await fetch('/api/track-click', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ listing_id: listingId, type: 'click', source: source })
-                });
-            } catch (e) { /* silent fail */ }
+            // Optional backend click telemetry (only when ANALYTICS_API_URL is configured)
+            if (window.ANALYTICS_API_URL) {
+                try {
+                    await fetch(window.ANALYTICS_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ listing_id: listingId, type: 'click', source: source })
+                    });
+                } catch (e) { /* silent fail */ }
+            }
+            if (typeof gtag === 'function') {
+                gtag('event', 'listing_click', { listing_id: listingId, source: source });
+            }
 
             // Navigate to business detail
             window.location.href = `business-detail.html?id=${listingId}`;

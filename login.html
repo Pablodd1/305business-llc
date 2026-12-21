@@ -151,7 +151,7 @@
                 </div>
             </div>
 
-            <!-- Step 2: Check Email -->
+            <!-- Step 2: Check Email & Enter Verification Code -->
             <div id="step2" class="hidden fade-in">
                 <div class="text-center mb-8">
                     <div class="w-20 h-20 rounded-full bg-[#23d9b0]/10 flex items-center justify-center mx-auto mb-4">
@@ -159,26 +159,37 @@
                     </div>
                     <h1 class="text-2xl font-bold mb-2">Check Your Email</h1>
                     <p class="text-white/60">
-                        We sent a magic link to<br>
+                        We sent a 6-digit code &amp; sign-in link to<br>
                         <strong id="sentEmail" class="text-white"></strong>
                     </p>
                 </div>
 
                 <div class="floating-card rounded-2xl p-8">
-                    <div class="space-y-4">
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
-                            <i class="fas fa-inbox text-[#23d9b0]"></i>
-                            <span class="text-sm">Open your email inbox</span>
+                    <form id="otpForm" onsubmit="handleOTP(event)">
+                        <div class="mb-5">
+                            <label class="block text-sm font-mono text-white/60 mb-2 uppercase tracking-wider">Enter 6-Digit Code</label>
+                            <input 
+                                type="text" 
+                                id="otpCode" 
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                                class="tech-input text-center text-2xl font-mono tracking-[0.5em]" 
+                                placeholder="123456"
+                                maxlength="6"
+                                required
+                            >
+                            <div id="otp-error" class="error-msg hidden"></div>
                         </div>
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
-                            <i class="fas fa-mouse-pointer text-[#23d9b0]"></i>
-                            <span class="text-sm">Click the magic link</span>
-                        </div>
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
-                            <i class="fas fa-check-circle text-[#23d9b0]"></i>
-                            <span class="text-sm">You're logged in automatically</span>
-                        </div>
-                    </div>
+
+                        <button type="submit" id="otpBtn" class="tech-btn">
+                            <span id="otpBtnText">Verify &amp; Log In</span>
+                            <span id="otpBtnLoading" class="hidden">
+                                <i class="fas fa-spinner fa-spin"></i> Verifying...
+                            </span>
+                        </button>
+                    </form>
+
+                    <p class="text-center text-xs text-white/50 mt-4">Or click the instant verification button inside your email.</p>
 
                     <div class="mt-6 pt-6 border-t border-white/10">
                         <p class="text-center text-sm text-white/50 mb-4">
@@ -188,38 +199,6 @@
                             Try Different Email
                         </button>
                     </div>
-                </div>
-            </div>
-
-            <!-- Step 3: OTP Verification (for manual code entry) -->
-            <div id="step3" class="hidden fade-in">
-                <div class="text-center mb-8">
-                    <h1 class="text-2xl font-bold mb-2">Enter Verification Code</h1>
-                    <p class="text-white/60">Paste the code from your email</p>
-                </div>
-
-                <div class="floating-card rounded-2xl p-8">
-                    <form id="otpForm" onsubmit="handleOTP(event)">
-                        <div class="mb-6">
-                            <label class="block text-sm font-mono text-white/60 mb-2 uppercase tracking-wider">6-Digit Code</label>
-                            <input 
-                                type="text" 
-                                id="otpCode" 
-                                class="tech-input text-center text-2xl tracking-[0.5em]" 
-                                placeholder="123456"
-                                maxlength="6"
-                                required
-                            >
-                            <div id="otp-error" class="error-msg hidden"></div>
-                        </div>
-
-                        <button type="submit" id="otpBtn" class="tech-btn">
-                            <span id="otpBtnText">Verify & Log In</span>
-                            <span id="otpBtnLoading" class="hidden">
-                                <i class="fas fa-spinner fa-spin"></i> Verifying...
-                            </span>
-                        </button>
-                    </form>
                 </div>
             </div>
         </div>
@@ -236,12 +215,14 @@
         import { AuthManager } from './js/auth.js';
         
         const auth = new AuthManager();
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectTarget = urlParams.get('redirect') || '/dashboard.html';
         let currentEmail = '';
 
         // Check if already logged in
         await auth.init();
         if (auth.isAuthenticated()) {
-            window.location.href = '/dashboard.html';
+            window.location.href = redirectTarget;
         }
 
         // Handle login form
@@ -270,13 +251,14 @@
             btnLoading.classList.remove('hidden');
 
             try {
-                await auth.sendMagicLink(email);
+                await auth.sendMagicLink(email, { redirect: redirectTarget });
                 currentEmail = email;
                 
                 // Show step 2
                 document.getElementById('step1').classList.add('hidden');
                 document.getElementById('step2').classList.remove('hidden');
                 document.getElementById('sentEmail').textContent = email;
+                document.getElementById('otpCode')?.focus();
                 
                 // Update progress
                 document.getElementById('step1-dot').classList.add('completed');
@@ -284,7 +266,7 @@
                 document.getElementById('step2-dot').classList.add('active');
 
             } catch (err) {
-                errorEl.textContent = err.message || 'Failed to send magic link. Please try again.';
+                errorEl.textContent = err.message || 'Failed to send verification code. Please try again.';
                 errorEl.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
@@ -310,7 +292,7 @@
 
             try {
                 await auth.verifyOTP(currentEmail, code);
-                window.location.href = '/dashboard.html';
+                window.location.href = redirectTarget;
             } catch (err) {
                 errorEl.textContent = err.message || 'Invalid code. Please try again.';
                 errorEl.classList.remove('hidden');

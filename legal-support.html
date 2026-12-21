@@ -19,6 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/pendulum.css?v=2">
+    <script src="/js/deal-flow.js?v=2" defer></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; background: #1a4a7a; color: #e0e0e0; min-height: 100vh; }
@@ -340,7 +341,29 @@
 
                         try {
                             if (window.DealFlow && window.DealFlow.signNDA) {
-                                await window.DealFlow.signNDA('direct-' + certId, fullName);
+                                await window.DealFlow.signNDA('direct-' + certId, fullName, {
+                                    email,
+                                    phone,
+                                    company,
+                                    listing_title: listing,
+                                    signature,
+                                    cert_id: certId
+                                });
+                            } else {
+                                await fetch('https://305business-llc.vercel.app/api/notify', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        event_type: 'nda_signed',
+                                        full_name: fullName,
+                                        company,
+                                        email,
+                                        phone,
+                                        listing,
+                                        signature,
+                                        cert_id: certId
+                                    })
+                                });
                             }
                         } catch (_) { /* non-blocking */ }
                         if (typeof gtag === 'function') {
