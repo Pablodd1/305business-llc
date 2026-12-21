@@ -374,28 +374,32 @@
         target = document.querySelector(selector);
       }
       if (!target) {
-        // Find a good insertion point - after hero, before footer, or in main content
-        target = document.querySelector('main') || 
-                 document.querySelector('article') ||
-                 document.querySelector('.content') ||
-                 document.querySelector('#content') ||
-                 document.body;
-      }
-      if (target) {
+        // Place cleanly before footer or inside a dedicated full-width wrapper, never inside a venture <article> card
+        const footer = document.querySelector('footer');
+        const main = document.querySelector('main');
+        if (footer && footer.parentNode) {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'max-width:1152px;margin:24px auto;padding:0 16px;position:relative;z-index:20;';
+          wrap.appendChild(block);
+          footer.parentNode.insertBefore(wrap, footer);
+          block = wrap;
+        } else {
+          target = main || document.body;
+          target.appendChild(block);
+        }
+      } else {
         target.appendChild(block);
-        this.dynamicBlocks.push({ type: block.className, timestamp: Date.now() });
-        
-        // Track the block injection
-        block.addEventListener('click', (e) => {
-          if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') {
-            this.logEvent('dynamic_block_click', { 
-              block_type: block.className,
-              element: e.target.innerText?.substring(0, 50),
-              sessionId: this.sessionId
-            });
-          }
-        });
       }
+      this.dynamicBlocks.push({ type: block.className, timestamp: Date.now() });
+      block.addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') {
+          this.logEvent('dynamic_block_click', {
+            block_type: typeof block.className === 'string' ? block.className : '',
+            element: e.target.innerText?.substring(0, 50),
+            sessionId: this.sessionId
+          });
+        }
+      });
     }
 
     // ============================================
@@ -512,28 +516,8 @@
     }
 
     triggerAction(action) {
-      switch(action) {
-        case 'bounce_prevention':
-          // Show exit-intent offer if not already shown
-          if (!this.trackers['exit_offer_shown']) {
-            this.showExitIntent();
-          }
-          break;
-        case 'researcher_nurture':
-          // Generate a comparison or FAQ block
-          this.generateBlock('faq', {
-            title: 'Common Questions',
-            items: this.getDefaultFAQs()
-          });
-          break;
-        case 'conversion_boost':
-          // Add urgency badge to CTA
-          const mainCTA = document.querySelector('[data-track="cta_main"]') || document.querySelector('button[type="submit"]');
-          if (mainCTA) {
-            this.addUrgency(mainCTA, 'Almost there!');
-          }
-          break;
-      }
+      // Disabled intrusive auto-injected blocks/popups on idle so intentional chat blocks aren't crowded
+      this.logEvent('pattern_detected', { action, sessionId: this.sessionId });
     }
 
     getDefaultFAQs() {
@@ -625,8 +609,9 @@
       let el = element;
       while (el && el !== document.body) {
         if (el.id) return el.id;
-        if (el.className) {
-          const classes = el.className.split(' ').filter(c => c);
+        const cls = el.getAttribute ? (el.getAttribute('class') || '') : (typeof el.className === 'string' ? el.className : '');
+        if (cls) {
+          const classes = cls.split(/\s+/).filter(Boolean);
           if (classes.length > 0) return classes[0];
         }
         el = el.parentElement;

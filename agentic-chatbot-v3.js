@@ -437,9 +437,10 @@
 
     createUI() {
       const container = document.createElement('div');
+      const isEs = this.config.defaultLanguage === 'es';
       container.className = 'agentic-chat-widget';
       container.innerHTML = `
-        <button class="agentic-chat-button" id="agenticChatToggle" aria-label="Open chat">
+        <button class="agentic-chat-button" id="agenticChatToggle" aria-label="${isEs ? 'Abrir chat' : 'Open chat'}">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
@@ -449,16 +450,16 @@
             <div class="agentic-chat-header-info">
               <div class="agentic-chat-avatar">🤖</div>
               <div class="agentic-chat-header-text">
-                <h3>${this.config.siteName} AI Assistant</h3>
-                <p>Online now — Ask me anything</p>
+                <h3>${this.config.siteName} ${isEs ? 'Asistente IA' : 'AI Assistant'}</h3>
+                <p>${isEs ? 'En línea — Pregúntame lo que sea' : 'Online now — Ask me anything'}</p>
               </div>
             </div>
-            <button class="agentic-chat-close" id="agenticChatClose" aria-label="Close chat">×</button>
+            <button class="agentic-chat-close" id="agenticChatClose" aria-label="${isEs ? 'Cerrar chat' : 'Close chat'}">×</button>
           </div>
           <div class="agentic-chat-messages" id="agenticChatMessages"></div>
           <div class="agentic-chat-suggestions" id="agenticChatSuggestions"></div>
           <div class="agentic-chat-input-area">
-            <textarea class="agentic-chat-input" id="agenticChatInput" placeholder="Type your message..." rows="1"></textarea>
+            <textarea class="agentic-chat-input" id="agenticChatInput" placeholder="${isEs ? 'Escribe tu mensaje...' : 'Type your message...'}" rows="1"></textarea>
             <button class="agentic-chat-send" id="agenticChatSend" aria-label="Send message">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -505,8 +506,20 @@
         this.showSuggestions();
         if (this.messages.length === 0) {
           this.addWelcomeMessage();
+        } else if (this.elements.messages.children.length === 0) {
+          this.renderStoredMessages();
         }
       }
+    }
+
+    renderStoredMessages() {
+      this.messages.forEach(m => {
+        const msg = document.createElement('div');
+        msg.className = `agentic-chat-message ${m.role}`;
+        msg.textContent = m.text;
+        this.elements.messages.appendChild(msg);
+      });
+      this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
     }
 
     addWelcomeMessage() {
@@ -710,13 +723,14 @@ Otherwise, respond naturally to the user. Keep responses concise and helpful. If
 
     ruleBasedResponse(text) {
       const lower = text.toLowerCase();
+      const isEs = this.config.defaultLanguage === 'es';
       
-      // Pricing intent (checked before generic question words, using word boundaries)
-      if (/\b(pric(e|ing)|cost|how much|fee|commission|precio|costo|comisi[oó]n)\b/i.test(lower)) {
+      // Pricing / Valuation intent (checked before generic question words, using plural-safe word boundaries)
+      if (/\b(pric(e|es|ing)|cost|costs|how much|fee|fees|commission|precios?|costos?|comisi[oó]n(?:es)?|worth|val(?:or|e|uaci[oó]n|uation))\b/i.test(lower)) {
         setTimeout(() => {
           if (window.agentic && window.agentic.generateBlock) {
             window.agentic.generateBlock('pricing', {
-              title: 'Transparent $0-Commission Pricing',
+              title: isEs ? 'Precios Transparentes · 0% Comisión' : 'Transparent $0-Commission Pricing',
               tiers: this.config.pricingTiers || [
                 { name: 'Direct Business Listing', price: '$0', features: ['0% seller commission', '0% finder\'s fee', 'Direct buyer contact'], cta: 'List Free', action: "window.location.href='list-business.html'" },
                 { name: 'Business Valuation', price: 'Free Est. / $495', features: ['48-hr Miami comps', 'Revenue & SDE review', 'Detailed valuation report'], cta: 'Request Valuation', highlighted: true, action: "window.location.href='valuation.html'" },
@@ -725,7 +739,9 @@ Otherwise, respond naturally to the user. Keep responses concise and helpful. If
             });
           }
         }, 500);
-        return "Direct seller listings charge $0 commission and $0 finder's fees. I've pulled up our options (free direct listing, valuation from $495, or our 27 turnkey ventures from $1,500 or $105/mo). Want to book a free 15-min call?";
+        return isEs
+          ? "Los listados directos tienen $0 comisión de venta y $0 cargo de éxito. Mostré nuestras opciones en la página (listado gratis, valoración desde $495 y 27 empresas llave en mano desde $1,500 o $105/mes). ¿Desea agendar una llamada gratis?"
+          : "Direct seller listings charge $0 commission and $0 finder's fees. I've pulled up our options (free direct listing, valuation from $495, or our 27 turnkey ventures from $1,500 or $105/mo). Want to book a free 15-min call?";
       }
       
       // Comparison intent
@@ -733,7 +749,7 @@ Otherwise, respond naturally to the user. Keep responses concise and helpful. If
         setTimeout(() => {
           if (window.agentic && window.agentic.generateBlock) {
             window.agentic.generateBlock('comparison', {
-              title: 'How We Compare',
+              title: isEs ? 'Cómo Nos Comparamos' : 'How We Compare',
               features: [
                 { name: 'AI-Powered', key: 'ai' },
                 { name: 'Personalized Service', key: 'personal' },
@@ -742,75 +758,92 @@ Otherwise, respond naturally to the user. Keep responses concise and helpful. If
                 { name: 'Local Expertise', key: 'local' }
               ],
               items: [
-                { name: 'Us', ai: true, personal: true, speed: true, transparent: true, local: true },
-                { name: 'Others', ai: false, personal: false, speed: true, transparent: false, local: false }
+                { name: '305business', ai: true, personal: true, speed: true, transparent: true, local: true },
+                { name: isEs ? 'Brókers' : 'Others', ai: false, personal: false, speed: true, transparent: false, local: false }
               ]
             });
           }
         }, 500);
-        return "Here's a quick comparison of what makes us different: direct principal-to-principal transactions with $0 broker commission and built-in Miami market tools.";
+        return isEs
+          ? "Aquí tiene una comparación directa: trato directo comprador-vendedor con $0 comisión de bróker y herramientas financieras en Miami."
+          : "Here's a quick comparison of what makes us different: direct principal-to-principal transactions with $0 broker commission and built-in Miami market tools.";
       }
       
       // Booking/Contact intent
-      if (/\b(book|schedule|appointment|meeting|call|contact|agendar|llamar|contacto)\b/i.test(lower)) {
+      if (/\b(book|schedule|appointment|meeting|call|contact|agendar|llamar|contacto|consulta)\b/i.test(lower)) {
         const form = document.getElementById('contact') || document.querySelector('form, [data-track="contact"], [data-track="booking"]');
         if (form) {
           setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
         }
-        return "I'd love to connect! I've scrolled to our contact section—or you can call +1 786-643-2099 directly or book a free 15-minute triage call.";
+        return isEs
+          ? "¡Con gusto! Desplacé la página a nuestra sección de contacto — también puede llamar al +1 786-643-2099 o agendar una llamada gratis de 15 minutos."
+          : "I'd love to connect! I've scrolled to our contact section—or you can call +1 786-643-2099 directly or book a free 15-minute triage call.";
       }
 
       // FAQ intent
-      if (/\b(how|what|why|help|c[oó]mo|qu[eé]|ayuda)\b/i.test(lower)) {
+      if (/\b(how|what|why|help|buy|comprar|c[oó]mo|qu[eé]|ayuda)\b/i.test(lower)) {
         setTimeout(() => {
           if (window.agentic && window.agentic.generateBlock) {
             window.agentic.generateBlock('faq', {
-              title: 'Common Questions',
-              items: this.config.faqs || [
+              title: isEs ? 'Preguntas Frecuentes' : 'Common Questions',
+              items: this.config.faqs || (isEs ? [
+                { question: '¿Cuál es la comisión en 305business?', answer: '$0 comisión de venta y $0 cargo de éxito. Compradores y vendedores se conectan directamente.' },
+                { question: '¿Qué son las 27 empresas llave en mano?', answer: 'Plataformas de software e IA listas para operar ($1,500–$18,500 compra total o desde $105/mes × 18).' },
+                { question: '¿Cómo empiezo o solicito valoración?', answer: 'Use Listar Empresa ($0) o solicite un Estimado Preliminar Gratis.' }
+              ] : [
                 { question: 'How much commission does 305business charge?', answer: '$0 commission, $0 success fee, and $0 finder\'s fee. Buyers and sellers connect directly.' },
                 { question: 'What are the 27 Turnkey Ventures?', answer: 'Ready-built software & AI businesses ($1,500–$18,500 outright or from $105/mo × 18) we deploy and maintain under your brand.' },
                 { question: 'How do I list or get a valuation?', answer: 'Use List Your Business ($0) or request a Free Preliminary Valuation Estimate with 48-hour Miami comps.' }
-              ]
+              ])
             });
           }
         }, 500);
-        return "I've added our quick FAQ right on the page above! Let me know if you want to explore buying, selling, or valuing a business.";
+        return isEs
+          ? "¡Agregué las preguntas frecuentes en la página! Cuénteme si desea comprar, vender o valorar un negocio."
+          : "I've added our quick FAQ right on the page above! Let me know if you want to explore buying, selling, or valuing a business.";
       }
       
       // Services intent
-      if (lower.includes('service') || lower.includes('offer') || lower.includes('do') || lower.includes('what')) {
+      if (/\b(service|services|offer|servicio|servicios|ofrecen)\b/i.test(lower)) {
         setTimeout(() => {
           if (window.agentic && window.agentic.generateBlock) {
             window.agentic.generateBlock('features', {
-              title: 'What We Offer',
+              title: isEs ? 'Nuestros Servicios' : 'What We Offer',
               features: this.config.services || [
-                { icon: '🔍', title: 'Discovery & Strategy', description: 'We analyze your needs and create a tailored roadmap.' },
-                { icon: '⚡', title: 'Fast Implementation', description: 'Quick deployment without compromising quality.' },
-                { icon: '📊', title: 'Analytics & Insights', description: 'Track performance with real-time dashboards.' },
-                { icon: '🤝', title: 'Ongoing Support', description: 'We stick with you long after launch.' }
+                { icon: '🔍', title: 'Discovery & Strategy', description: 'Direct matching across South Florida listings & 27 ventures.' },
+                { icon: '⚡', title: '$0 Commission Listings', description: 'Connect buyer and seller directly without broker fees.' },
+                { icon: '📊', title: 'Valuation & Forecasts', description: '48-hour Miami comps and 3-year investor cash flow models.' },
+                { icon: '✍️', title: 'Digital Mutual NDA', description: 'Instant Florida UETA / ESIGN online NDA execution.' }
               ]
             });
           }
         }, 500);
-        return "Here are our core services. Each is designed to work together or standalone — whatever fits your needs best.";
+        return isEs
+          ? "Estos son nuestros servicios principales para compradores y vendedores en Miami."
+          : "Here are our core services. Each is designed to help South Florida buyers and sellers close directly.";
       }
       
-      // Default: scroll to services
-      return "Great question! Let me help you find what you're looking for. I've pulled up some relevant information on the page. Can you tell me more about what you're trying to accomplish?";
+      return isEs
+        ? "¡Excelente consulta! Puedo mostrarle precios ($0 comisión), cómo funciona la compra, valoraciones o agendar una llamada gratis. ¿Qué prefiere?"
+        : "Great question! Ask me about $0-commission pricing, buying one of our 27 turnkey ventures, getting a business valuation, or booking a free call.";
     }
 
     // ============================================
     // HISTORY & STORAGE
     // ============================================
+    _historyKey() {
+      return `agentic_chat_${this.config.siteName}_${this.config.defaultLanguage || 'en'}`;
+    }
+
     saveHistory() {
       try {
-        localStorage.setItem('agentic_chat_' + this.config.siteName, JSON.stringify(this.messages.slice(-50)));
+        localStorage.setItem(this._historyKey(), JSON.stringify(this.messages.slice(-50)));
       } catch (e) {}
     }
 
     loadHistory() {
       try {
-        const saved = localStorage.getItem('agentic_chat_' + this.config.siteName);
+        const saved = localStorage.getItem(this._historyKey());
         if (saved) {
           this.messages = JSON.parse(saved);
         }
