@@ -2452,10 +2452,10 @@
         }
 
         // Initialize hero elements
-        document.addEventListener('DOMContentLoaded', () => {
-            loadListings();
-            loadTrending(); // Load trending heatmap
+        document.addEventListener('DOMContentLoaded', async () => {
             initHeroGraph();
+            await loadListings();
+            await loadTrending(); // Load trending heatmap after listings resolve
 
             // Refresh trending heatmap every 60 seconds
             setInterval(loadTrending, 60000);
