@@ -1297,15 +1297,15 @@
                 <div>
                     <span class="tech-label block mb-2">SHEET: A-1</span>
                     <h2 class="text-3xl font-bold text-white" data-i18n="section_listings">FEATURED LISTINGS</h2>
-                    <p class="text-white/40" id="listingsCount">Loading listings...</p>
+                    <p class="text-white/70" id="listingsCount">Loading featured listings...</p>
                 </div>
                 <div class="flex gap-2 flex-wrap">
-                    <button onclick="filterListings('all')" class="schematic-btn px-4 py-2 active"><span class="relative z-10">ALL</span></button>
-                    <button onclick="filterListings('tech')" class="schematic-btn px-4 py-2"><span class="relative z-10">TECH</span></button>
-                    <button onclick="filterListings('restaurant')" class="schematic-btn px-4 py-2"><span class="relative z-10">RESTAURANTS</span></button>
-                    <button onclick="filterListings('retail')" class="schematic-btn px-4 py-2"><span class="relative z-10">RETAIL</span></button>
-                    <button onclick="filterListings('healthcare')" class="schematic-btn px-4 py-2"><span class="relative z-10">HEALTHCARE</span></button>
-                    <button onclick="filterListings('hospitality')" class="schematic-btn px-4 py-2"><span class="relative z-10">HOTELS</span></button>
+                    <button onclick="filterListings('all')" data-category="all" class="schematic-btn px-4 py-2 active"><span class="relative z-10">ALL</span></button>
+                    <button onclick="filterListings('tech')" data-category="tech" class="schematic-btn px-4 py-2"><span class="relative z-10">TECH</span></button>
+                    <button onclick="filterListings('retail')" data-category="retail" class="schematic-btn px-4 py-2"><span class="relative z-10">COMMERCE</span></button>
+                    <button onclick="filterListings('healthcare')" data-category="healthcare" class="schematic-btn px-4 py-2"><span class="relative z-10">HEALTHCARE</span></button>
+                    <button onclick="filterListings('hospitality')" data-category="hospitality" class="schematic-btn px-4 py-2"><span class="relative z-10">HOTELS</span></button>
+                    <button onclick="filterListings('automotive')" data-category="automotive" class="schematic-btn px-4 py-2"><span class="relative z-10">AUTO</span></button>
                 </div>
             </div>
 
@@ -1439,7 +1439,7 @@
                 <h2 class="text-3xl font-bold text-white mb-4">WEALTH INTELLIGENCE</h2>
                 <p class="text-white/40 max-w-2xl mx-auto">Real market data. Real opportunities. Real wealth.</p>
                 <div class="mt-6 max-w-3xl mx-auto tech-card p-0 overflow-hidden">
-                    <img src="images/valuation-advisory.webp" alt="Miami Business Valuation and M&A Advisory Desk in Brickell" width="1280" height="720" loading="lazy" class="w-full h-48 sm:h-56 object-cover">
+                    <img src="images/valuation-advisory.webp?v=2" alt="Miami Business Valuation and M&A Advisory Desk in Brickell" width="1280" height="720" loading="lazy" class="w-full h-56 sm:h-72 object-cover object-top">
                 </div>
             </div>
 
@@ -1927,14 +1927,56 @@
                 const category = document.querySelector('.schematic-btn.active')?.dataset?.category;
                 if (category && category !== 'all') params.append('category', category);
 
-                // Use Supabase client
+                // Use Supabase client / external listings when available, otherwise highlight live in-house assets
                 const businesses = await window.supabase305.getBusinesses({ limit: 100 });
+                let isPortfolioFallback = false;
 
-                listings = businesses || [];
+                if (businesses && businesses.length > 0) {
+                    listings = businesses;
+                    document.getElementById('listingsCount').textContent =
+                        `${listings.length} verified businesses for sale in Miami`;
+                } else {
+                    const FEATURED_PICKS = [
+                        { slug: 'hotel-rate-intelligence', cat: 'hospitality', loc: 'Miami Beach · Hospitality AI' },
+                        { slug: 'estatematch', cat: 'retail', loc: 'Miami · Real Estate & Commerce' },
+                        { slug: 'vladistation-kids', cat: 'tech', loc: 'Miami · EdTech & Computer Vision' },
+                        { slug: 'maca-locator', cat: 'automotive', loc: 'Miami-Dade · Mobile Auto & Towing' },
+                        { slug: 'pocketscribe', cat: 'healthcare', loc: 'South Florida · Clinical AI Scribe' },
+                        { slug: 'website-factory', cat: 'tech', loc: 'Miami · B2B Growth Engine' }
+                    ];
+                    const pool = window.VENTURES || [];
+                    const media = window.VENTURE_MEDIA || {};
+                    listings = FEATURED_PICKS.map(pick => {
+                        const v = pool.find(x => x.slug === pick.slug);
+                        if (!v) return null;
+                        const img = media[v.slug] && media[v.slug][0] ? media[v.slug][0].src : '';
+                        return {
+                            id: v.slug,
+                            slug: v.slug,
+                            isVenture: true,
+                            business_name: v.name,
+                            name: v.name,
+                            category: pick.cat,
+                            asking_price: v.price,
+                            monthly: v.monthly,
+                            annual_revenue: 0,
+                            description: v.tagline + '. ' + v.summary,
+                            location: pick.loc,
+                            status: 'active',
+                            badgeLabel: v.status,
+                            features: v.capabilities || [],
+                            image: img,
+                            views: 0,
+                            inquiries_count: 0
+                        };
+                    }).filter(Boolean);
+                    isPortfolioFallback = listings.length > 0;
+                    document.getElementById('listingsCount').textContent = isPortfolioFallback
+                        ? `Showing ${listings.length} active 305business listings now — external seller listings open ($0 commission)`
+                        : '0 verified businesses for sale in Miami';
+                }
+
                 allListings = [...listings];
-
-                document.getElementById('listingsCount').textContent =
-                    `${listings.length} verified businesses for sale in Miami`;
 
                 loadingEl.style.display = 'none';
 
@@ -1954,6 +1996,16 @@
         // ====== RENDER LISTINGS ======
         function renderListings(filtered = listings) {
             const grid = document.getElementById('listingsGrid');
+            const noEl = document.getElementById('noListings');
+            if (!filtered || filtered.length === 0) {
+                grid.style.display = 'none';
+                grid.innerHTML = '';
+                if (noEl) noEl.style.display = 'block';
+                return;
+            }
+            grid.style.display = 'grid';
+            if (noEl) noEl.style.display = 'none';
+
             const categoryIcons = {
                 restaurant: 'fa-utensils',
                 retail: 'fa-store',
@@ -1971,50 +2023,54 @@
             };
 
             grid.innerHTML = filtered.map(listing => {
+                const safeId = String(listing.id || listing.slug || '').replace(/'/g, "\\'");
                 const price = listing.asking_price || 0;
                 const revenue = listing.annual_revenue || 0;
                 const icon = categoryIcons[listing.category] || 'fa-briefcase';
-                const status = listing.status || 'active';
+                const statusLabel = listing.badgeLabel || listing.status || 'active';
                 const features = listing.features || [];
-                const views = listing.views || 0;
-                const inquiries = listing.inquiries_count || 0;
+                const topLeftBadge = listing.isVenture ? 'STUDIO LISTING' : `${listing.views || 0} VIEWS`;
+                const desc = listing.description ? (listing.description.length > 100 ? listing.description.substring(0, 100) + '...' : listing.description) : '';
 
                 return `
-                <div class="tech-card overflow-hidden group cursor-pointer" onclick="trackListingClick(${listing.id}, 'featured')">
-                    <div class="relative h-48 overflow-hidden bg-gradient-to-br from-blue-900 to-blue-800 flex items-center justify-center">
-                        <i class="fas ${icon} text-6xl text-white/20"></i>
-                        <div class="absolute top-4 right-4">
-                            <span class="status-${status} px-3 py-1 text-xs font-bold uppercase">${status}</span>
+                <div class="tech-card overflow-hidden group cursor-pointer flex flex-col" onclick="trackListingClick('${safeId}', 'featured')">
+                    <div class="relative h-48 overflow-hidden bg-[#0b1e36] flex items-center justify-center">
+                        ${listing.image
+                            ? `<img src="${listing.image}" alt="${listing.business_name}" width="1280" height="720" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">`
+                            : `<i class="fas ${icon} text-6xl text-white/20"></i>`
+                        }
+                        <div class="absolute top-3 right-3">
+                            <span class="px-2.5 py-1 text-[11px] font-mono font-bold uppercase bg-[#0a1628]/90 border border-[#00FF88]/50 text-[#00FF88]">${statusLabel}</span>
                         </div>
-                        <div class="absolute top-4 left-4">
-                            <span class="px-3 py-1 border border-white/20 text-xs text-white font-bold">${views} VIEWS</span>
+                        <div class="absolute top-3 left-3">
+                            <span class="px-2.5 py-1 bg-[#0a1628]/90 border border-white/25 text-[11px] font-mono text-white font-semibold">${topLeftBadge}</span>
                         </div>
                     </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-bold text-white">${listing.business_name}</h3>
-                            <p class="text-2xl font-bold text-[#00D4FF]">$${price.toLocaleString()}</p>
+                    <div class="p-6 flex flex-col flex-1">
+                        <div class="flex justify-between items-start gap-2 mb-2">
+                            <h3 class="text-xl font-bold text-white leading-tight">${listing.business_name}</h3>
+                            <p class="text-2xl font-bold text-[#00D4FF] font-mono shrink-0">$${price.toLocaleString()}</p>
                         </div>
-                        <p class="text-white/40 text-sm mb-3">${listing.description?.substring(0, 100)}${listing.description?.length > 100 ? '...' : ''}</p>
-                        <div class="flex items-center gap-2 text-sm text-white/30 mb-4">
+                        <p class="text-white/70 text-sm mb-3">${desc}</p>
+                        <div class="flex items-center gap-2 text-xs font-mono text-white/70 mb-4">
                             <i class="fas fa-map-marker-alt text-[#00D4FF]"></i>
                             <span>${listing.location}</span>
                         </div>
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            ${features.slice(0, 3).map(f => `<span class="px-2 py-1 border border-white/10 text-xs text-white/40">${f.replace(/_/g, ' ').toUpperCase()}</span>`).join('')}
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            ${features.slice(0, 3).map(f => `<span class="px-2 py-1 border border-white/15 text-[10px] font-mono text-white/70">${String(f).replace(/_/g, ' ').toUpperCase()}</span>`).join('')}
                         </div>
-                        <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                        <div class="flex items-center justify-between pt-4 border-t border-white/10 mt-auto">
                             <div>
-                                <p class="tech-label">REVENUE</p>
-                                <p class="font-semibold text-[#00FF88]">${revenue ? '$' + revenue.toLocaleString() + '/yr' : 'N/A'}</p>
+                                <p class="tech-label">${listing.isVenture ? '18-MO LEASE-TO-OWN' : 'REVENUE'}</p>
+                                <p class="font-semibold text-[#00FF88]">${listing.isVenture && listing.monthly ? '$' + listing.monthly.toLocaleString() + '/mo × 18' : (revenue ? '$' + revenue.toLocaleString() + '/yr' : 'Direct Listing')}</p>
                             </div>
                             <div class="text-right">
-                                <p class="tech-label">INQUIRIES</p>
-                                <p class="text-white font-semibold">${inquiries}</p>
+                                <p class="tech-label">${listing.isVenture ? 'COMMISSION' : 'INQUIRIES'}</p>
+                                <p class="text-white font-semibold font-mono">${listing.isVenture ? '$0 FEE' : (listing.inquiries_count || 0)}</p>
                             </div>
                         </div>
-                        <button onclick="event.stopPropagation(); trackListingClick(${listing.id}, 'featured_button');" class="schematic-btn w-full mt-4 py-2">
-                            <span class="relative z-10">VIEW DETAILS →</span>
+                        <button onclick="event.stopPropagation(); trackListingClick('${safeId}', 'featured_button');" class="schematic-btn w-full mt-4 py-2">
+                            <span class="relative z-10">${listing.isVenture ? 'VIEW SCORECARD & OFFER →' : 'VIEW DETAILS →'}</span>
                         </button>
                     </div>
                 </div>
@@ -2026,7 +2082,7 @@
             // Update active button
             document.querySelectorAll('#listings .schematic-btn').forEach(btn => {
                 btn.classList.remove('active');
-                if (btn.textContent.toLowerCase().includes(category === 'all' ? 'all' : category)) {
+                if (btn.dataset && btn.dataset.category === category) {
                     btn.classList.add('active');
                 }
             });
@@ -2234,7 +2290,10 @@
                 }
 
                 loadingEl.style.display = 'none';
-                countEl.textContent = `${trendingListings.length} businesses getting the most buyer attention right now`;
+                const hasPortfolioFallback = trendingListings.some(x => x.isVenture);
+                countEl.textContent = hasPortfolioFallback
+                    ? `${trendingListings.length} active 305business listings ready for direct offers now`
+                    : `${trendingListings.length} businesses getting the most buyer attention right now`;
 
                 if (trendingListings.length === 0) {
                     emptyEl.style.display = 'block';
@@ -2283,11 +2342,12 @@
                 const inquiries = listing.inquiries || listing.inquiry_count || 0;
                 const heatScore = listing.heat_score || 0;
                 const rank = i + 1;
+                const safeId = String(listing.id || listing.slug || i).replace(/'/g, "\\'");
 
                 return `
                 <div class="tech-card overflow-hidden group cursor-pointer relative"
                      style="border-color: ${heat.border}; background: ${heat.bg}"
-                     onclick="trackListingClick('${listing.id || listing.slug || i}', 'trending')">
+                     onclick="trackListingClick('${safeId}', 'trending')">
                     <!-- Heat indicator stripe -->
                     <div class="absolute top-0 left-0 right-0 h-1" style="background: ${heat.border}; ${heat.pulse ? 'animation: heatPulse 2s ease-in-out infinite' : ''}"></div>
                     <div class="p-4">
@@ -2311,16 +2371,17 @@
                         <div class="flex justify-between items-end mt-3">
                             <div>
                                 <p class="text-2xl font-bold text-white">$${price.toLocaleString()}</p>
-                                <p class="text-white/30 text-xs">${revenue ? `Revenue: $${revenue.toLocaleString()}/yr` : ''}</p>
+                                <p class="text-white/60 text-xs">${listing.isVenture && listing.monthly ? `Or $${listing.monthly.toLocaleString()}/mo × 18` : (revenue ? `Revenue: $${revenue.toLocaleString()}/yr` : '')}</p>
                             </div>
-                            <div class="text-right text-xs text-white/40">
-                                <p><i class="fas fa-eye mr-1"></i>${views} views</p>
-                                <p><i class="fas fa-envelope mr-1"></i>${inquiries} inquiries</p>
-                                ${heatScore > 0 ? `<p class="font-mono text-${listing.heat_level === 'hot' ? 'red' : listing.heat_level === 'warm' ? 'orange' : 'yellow'}-400">Score: ${heatScore}</p>` : ''}
+                            <div class="text-right text-xs text-white/65">
+                                ${listing.isVenture
+                                    ? `<p class="font-mono text-[#00FF88]">${listing.badgeLabel || 'LIVE'}</p><p>$0 Commission</p>`
+                                    : `<p><i class="fas fa-eye mr-1"></i>${views} views</p><p><i class="fas fa-envelope mr-1"></i>${inquiries} inquiries</p>${heatScore > 0 ? `<p class="font-mono text-${listing.heat_level === 'hot' ? 'red' : listing.heat_level === 'warm' ? 'orange' : 'yellow'}-400">Score: ${heatScore}</p>` : ''}`
+                                }
                             </div>
                         </div>
                         <div class="mt-3 pt-3 border-t border-white/10">
-                            <p class="text-white/50 text-xs italic">"${getTrendingReason(heatScore, views, inquiries)}"</p>
+                            <p class="text-white/70 text-xs italic">"${listing.isVenture ? (listing.location || 'Ready-to-run asset · setup included') : getTrendingReason(heatScore, views, inquiries)}"</p>
                         </div>
                     </div>
                 </div>
@@ -2337,8 +2398,8 @@
 
         async function trackListingClick(listingId, source) {
             // Track the click locally
-            const listing = allListings.find(l => l.id === listingId || l.slug === listingId);
-            if (listing) {
+            const listing = allListings.find(l => String(l.id) === String(listingId) || l.slug === listingId);
+            if (listing && !listing.isVenture) {
                 listing.views = (listing.views || 0) + 1;
             }
             // Optional backend click telemetry (only when ANALYTICS_API_URL is configured)
@@ -2355,8 +2416,12 @@
                 gtag('event', 'listing_click', { listing_id: listingId, source: source });
             }
 
-            // Navigate to business detail
-            window.location.href = `business-detail.html?id=${listingId}`;
+            if (listing && listing.isVenture && listing.slug) {
+                window.location.href = `/ventures/${listing.slug}.html`;
+                return;
+            }
+            // Navigate to external seller business detail
+            window.location.href = `business-detail.html?id=${encodeURIComponent(listingId)}`;
         }
 
         // ====== HERO DYNAMIC ELEMENTS ======
