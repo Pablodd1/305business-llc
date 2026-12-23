@@ -117,7 +117,7 @@ async function notifyNewInquiry(data) {
 </body>
 </html>`;
 
-  const [emailRes, tgRes] = await Promise.all([
+  const tasks = [
     sendResendEmail(sellerEmail, subject, html, undefined, buyerEmail || undefined),
     sendTelegramAlert('New Buyer / Venture Inquiry', [
       `🏢 Asset: ${businessName}`,
@@ -126,7 +126,12 @@ async function notifyNewInquiry(data) {
       buyerPhone ? `📱 Phone: ${buyerPhone}` : '',
       message ? `💬 Note: ${String(message).slice(0, 280)}` : '',
     ]),
-  ]);
+  ];
+  if (buyerEmail && buyerEmail.includes('@')) {
+    const confirmHtml = `<html><body style="font-family:Inter,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#1e293b;"><h3 style="color:#1a4a7a;">✅ Inquiry Received — 305business.llc</h3><p>Hi ${esc(buyerName)},</p><p>We forwarded your direct inquiry on <strong>${esc(businessName)}</strong> with $0 broker commission.</p><p>Need direct help from our Miami team? Email <a href="mailto:hola@305business.llc">hola@305business.llc</a> or call/text <strong>(786) 643-2099</strong>.</p>${reviewFooterHtml(data.lang)}</body></html>`;
+    tasks.push(sendResendEmail(buyerEmail, `✅ Inquiry received: ${businessName} — 305business.llc`, confirmHtml));
+  }
+  const [emailRes, tgRes] = await Promise.all(tasks);
   return { emailRes, tgRes };
 }
 
@@ -531,6 +536,17 @@ module.exports = async (req, res) => {
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   const { event_type, ...data } = body;
+
+  const subHoneypot = String(data.website_url || data._hp || '').trim();
+  const subEmail = String(data.email || data.buyer_email || data.seller_email || data.contact_email || data.investor_email || '').trim().toLowerCase();
+  const subLocal = subEmail.split('@')[0] || '';
+  const subPhone = String(data.phone || data.buyer_phone || data.seller_phone || data.contact_phone || '').replace(/\D/g, '');
+  const subNanp = subPhone.length === 11 && subPhone.startsWith('1') ? subPhone.slice(1) : subPhone;
+  const badNanp = /^(?:[01]\d\d|\d11|555|532)/.test(subNanp) || /^(\d)\1{9}$/.test(subNanp);
+  if (subHoneypot || (subEmail && (subLocal.match(/\./g) || []).length >= 4) || (subNanp.length === 10 && badNanp)) {
+    res.status(200).json({ success: true, filtered: true });
+    return;
+  }
 
   const handlers = {
     new_inquiry: notifyNewInquiry,
