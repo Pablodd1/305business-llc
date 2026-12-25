@@ -4,13 +4,32 @@
 Sends email notifications for marketplace events using Brevo API
 """
 
+import html as html_lib
 import http.server
+import re
 import socketserver
 import json
 import urllib.request
 import urllib.error
 import os
 from datetime import datetime
+
+DISPOSABLE_DOMAINS = {
+    "example.com", "test.com", "mailinator.com", "guerrillamail.com",
+    "tempmail.com", "10minutemail.com", "yopmail.com", "sharklasers.com", "trashmail.com",
+}
+
+
+def _is_safe_recipient(email: str) -> bool:
+    em = (email or "").strip().lower()
+    if not re.match(r"^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$", em):
+        return False
+    local, dom = em.split("@", 1)
+    if dom in DISPOSABLE_DOMAINS:
+        return False
+    if dom == "gmail.com" and local.count(".") >= 4:
+        return False
+    return True
 
 PORT = 8081
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '').strip()
@@ -66,13 +85,15 @@ class EmailHandler(http.server.BaseHTTPRequestHandler):
             return handler(data)
         return {"error": f"Unknown event type: {event_type}"}
 
-    def _send_brevo_email(self, to_email, subject, html_content, text_content=None):
-        """Send email via Resend API"""
+    def _send_resend_email(self, to_email, subject, html_content, text_content=None):
+        """Send transactional inquiry email via Resend API with recipient hygiene check."""
         if not RESEND_API_KEY:
             return {"success": False, "error": "RESEND_API_KEY not configured"}
+        if not _is_safe_recipient(to_email):
+            return {"success": False, "error": "recipient_blocked_by_hygiene_guard"}
         payload = {
             "from": f"{RESEND_FROM_NAME} <{RESEND_FROM_EMAIL}>",
-            "to": [to_email],
+            "to": [to_email.strip()],
             "reply_to": "hola@305business.llc",
             "subject": subject,
             "html": html_content,
@@ -99,15 +120,18 @@ class EmailHandler(http.server.BaseHTTPRequestHandler):
         except Exception as e:
             return {"success": False, "error": str(e)}
 
+    _send_brevo_email = _send_resend_email  # backwards-compatible alias
+
     def _notify_new_inquiry(self, data):
         """Notify seller of new inquiry on their listing"""
-        business_name = data.get('business_name', 'Your listing')
-        buyer_name = data.get('buyer_name', 'A potential buyer')
-        buyer_email = data.get('buyer_email', '')
-        message = data.get('message', '')
+        business_name = html_lib.escape(str(data.get('business_name', 'Your listing')))
+        buyer_name = html_lib.escape(str(data.get('buyer_name', 'A potential buyer')))
+        buyer_email = str(data.get('buyer_email', '')).strip()
+        buyer_email_esc = html_lib.escape(buyer_email)
+        message = html_lib.escape(str(data.get('message', '')))
         seller_email = data.get('seller_email', ADMIN_EMAIL)
 
-        subject = f"📨 New inquiry on {business_name} — 305business.llc"
+        subject = f"New inquiry on {data.get('business_name', 'Your listing')} - 305business.llc"
         html = f"""
         <html>
         <body style="font-family: Inter, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -116,17 +140,17 @@ class EmailHandler(http.server.BaseHTTPRequestHandler):
                 <p style="color: #a0c4e8; margin: 5px 0 0 0;">Miami Business Marketplace</p>
             </div>
             <div style="background: white; padding: 30px; border: 1px solid #e2e8f0; border-radius: 0 0 8px 8px;">
-                <h3 style="color: #1a4a7a;">🔔 New Inquiry Received</h3>
+                <h3 style="color: #1a4a7a;">New Inquiry Received</h3>
                 <p><strong>Business:</strong> {business_name}</p>
-                <p><strong>From:</strong> {buyer_name} ({buyer_email})</p>
+                <p><strong>From:</strong> {buyer_name} ({buyer_email_esc})</p>
                 <p><strong>Message:</strong></p>
                 <blockquote style="background: #f7fafc; padding: 15px; border-left: 3px solid #1a4a7a; margin: 0;">
                     {message}
                 </blockquote>
                 <p style="margin-top: 20px;">
-                    <a href="https://pablodd1.github.io/305business-llc/admin.html" 
+                    <a href="https://305business.llc/admin.html" 
                        style="background: #1a4a7a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
-                        View in Admin Dashboard →
+                        View in Admin Dashboard
                     </a>
                 </p>
             </div>
@@ -134,7 +158,7 @@ class EmailHandler(http.server.BaseHTTPRequestHandler):
         </html>
         """
 
-        return self._send_brevo_email(seller_email, subject, html)
+        return self._send_resend_email(seller_email, subject, html)
 
     def _notify_new_listing(self, data):
         """Notify admin of new listing submission"""
